@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>熱田まつり 花火鑑賞マップ</title>
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* 左サイドバー */
+      #sidebar {
+        width: 380px;
+        min-width: 320px;
+        height: 100%;
+        background: #ffffff;
+        border-right: 1px solid #e0e0e0;
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+      }
+
+      .sidebar-header {
+        padding: 16px;
+        background: #1a237e;
+        color: #fff;
+      }
+
+      .sidebar-header h1 {
+        font-size: 1.1rem;
+        margin-bottom: 4px;
+      }
+
+      .sidebar-header p {
+        font-size: 0.8rem;
+        opacity: 0.85;
+      }
+
+      .spot-list {
+        list-style: none;
+        overflow-y: auto;
+        flex: 1;
+        padding: 8px;
+      }
+
+      .spot-item {
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        background: #f8f9fa;
+        border: 1px solid #eee;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+      }
+
+      .spot-item:hover,
+      .spot-item.active {
+        background: #e8eaf6;
+        border-color: #3f51b5;
+      }
+
+      .spot-item.launch-site {
+        border-left: 1px solid #eee;
+      }
+
+      .spot-name {
+        font-weight: bold;
+        font-size: 0.95rem;
+        margin-bottom: 4px;
+        color: #222;
+      }
+
+      .spot-type {
+        font-size: 0.75rem;
+        color: #666;
+        margin-bottom: 6px;
+      }
+
+      .spot-desc {
+        font-size: 0.8rem;
+        color: #444;
+        line-height: 1.4;
+        margin-bottom: 6px;
+      }
+
+      .spot-advice {
+        font-size: 0.75rem;
+        color: #d32f2f;
+        background: #ffebee;
+        padding: 4px 6px;
+        border-radius: 4px;
+        margin-bottom: 8px;
+      }
+
+      .gmap-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        text-decoration: none;
+        background: #0b57d0; /* 視認性の高い高コントラストブルー (WCAG AAA) */
+        color: #ffffff !important;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 6px;
+        box-shadow: 0 2px 5px rgba(11, 87, 208, 0.35);
+        transition: all 0.2s ease;
+      }
+
+      .gmap-btn:hover {
+        background: #0842a0;
+        box-shadow: 0 4px 8px rgba(11, 87, 208, 0.45);
+        transform: translateY(-1px);
+      }
+
+      .gmap-btn:active {
+        transform: translateY(0);
+      }
+
+      /* マップ領域 */
+      #map-wrapper {
+        flex: 1;
+        height: 100%;
+        position: relative;
+      }
+
+      #map {
+        width: 100%;
+        height: 100%;
+      }
+
+      #fireworksCanvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 500;
+      }
+
+      /* 花火コントロールボタン */
+      .firework-controls {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 600;
+        display: flex;
+        gap: 8px;
+      }
+
+      .fw-btn {
+        background: rgba(26, 35, 126, 0.85);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        cursor: pointer;
+        backdrop-filter: blur(4px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .fw-btn:hover {
+        background: rgba(40, 53, 147, 0.95);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      }
+
+      .fw-btn:active {
+        transform: translateY(1px);
+      }
+
+      .fw-btn.active {
+        background: #d81b60;
+        border-color: #ff80ab;
+      }
+
+      .spot-meta {
+        font-size: 0.73rem;
+        color: #666;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: flex-start;
+        gap: 4px;
+        line-height: 1.35;
+      }
+
+      .spot-meta strong {
+        color: #444;
+        flex-shrink: 0;
+      }
+
+      .festival-info-box {
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-size: 0.72rem;
+        line-height: 1.4;
+        margin-top: 8px;
+      }
+
+      .festival-info-row {
+        margin-bottom: 4px;
+      }
+
+      .festival-info-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .festival-notice {
+        color: #ffcdd2;
+        font-size: 0.69rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        padding-top: 5px;
+        margin-top: 5px;
+      }
+
+      .spot-badge {
+        display: inline-block;
+        font-size: 0.7rem;
+        padding: 2px 6px;
+        border-radius: 4px;
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
+
+      .badge-launch {
+        background: #e8eaf6;
+        color: #1a237e;
+      }
+      .badge-main {
+        background: #e8eaf6;
+        color: #1a237e;
+      }
+      .badge-close {
+        background: #e8eaf6;
+        color: #1a237e;
+      }
+      .badge-east {
+        background: #e8eaf6;
+        color: #1a237e;
+      }
+      .badge-special {
+        background: #e8eaf6;
+        color: #1a237e;
+      }
+      .badge-distant {
+        background: #e8eaf6;
+        color: #1a237e;
+      }
+
+      /* 特性タグバッジ（カード・ポップアップ内） */
+      .spot-feature-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 6px;
+      }
+
+      .feature-tag {
+        font-size: 0.68rem;
+        padding: 2px 7px;
+        border-radius: 12px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        line-height: 1.3;
+      }
+
+      .feature-tag-paid {
+        background: #f3e5f5;
+        color: #7b1fa2;
+        border: 1px solid #ce93d8;
+      }
+      .feature-tag-free {
+        background: #e8f5e9;
+        color: #2e7d32;
+        border: 1px solid #a5d6a7;
+      }
+      .feature-tag-close {
+        background: #e3f2fd;
+        color: #1565c0;
+        border: 1px solid #90caf9;
+      }
+      .feature-tag-distant {
+        background: #fff3e0;
+        color: #e65100;
+        border: 1px solid #ffcc80;
+      }
+      .feature-tag-quiet {
+        background: #e0f2f1;
+        color: #00695c;
+        border: 1px solid #80cbc4;
+      }
+      .feature-tag-convenience {
+        background: #fce4ec;
+        color: #c2185b;
+        border: 1px solid #f48fb1;
+      }
+
+      /* フィルターコンテナ（左サイドバー） */
+      .filter-container {
+        padding: 10px 12px;
+        background: #f4f6fa;
+        border-bottom: 1px solid #e0e4ec;
+        flex-shrink: 0;
+        box-shadow: inset 0 -1px 3px rgba(0, 0, 0, 0.02);
+      }
+
+      .filter-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+
+      .filter-title {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: #1a237e;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .filter-count-badge {
+        font-size: 0.68rem;
+        color: #5c6b73;
+        background: #ffffff;
+        padding: 2px 8px;
+        border-radius: 10px;
+        border: 1px solid #d0d7de;
+        font-weight: 600;
+      }
+
+      .filter-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .filter-chip {
+        background: #ffffff;
+        border: 1px solid #d0d7de;
+        border-radius: 16px;
+        padding: 4px 9px;
+        font-size: 0.72rem;
+        color: #37474f;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        user-select: none;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+
+      .filter-chip:hover {
+        background: #f0f3ff;
+        border-color: #3f51b5;
+        color: #1a237e;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(26, 35, 126, 0.12);
+      }
+
+      .filter-chip.active {
+        background: #1a237e;
+        border-color: #1a237e;
+        color: #ffffff;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(26, 35, 126, 0.35);
+      }
+
+      .chip-count {
+        background: #eceff1;
+        color: #607d8b;
+        font-size: 0.63rem;
+        padding: 1px 5px;
+        border-radius: 8px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      .filter-chip.active .chip-count {
+        background: rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+      }
+
+      /* 該当なしメッセージ */
+      .no-spots-msg {
+        padding: 32px 16px;
+        text-align: center;
+        color: #78909c;
+        display: none;
+      }
+
+      .no-spots-msg .msg-icon {
+        font-size: 2.2rem;
+        margin-bottom: 6px;
+      }
+
+      .no-spots-msg .msg-text {
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+
+      @media (max-width: 768px) {
+        body {
+          flex-direction: column;
+          height: 100vh;
+          height: 100dvh;
+          overflow: hidden;
+        }
+
+        #sidebar {
+          width: 100%;
+          height: auto;
+          min-width: 0;
+          flex-shrink: 0;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+          border-right: none;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        #map-wrapper {
+          flex: 1;
+          height: auto;
+          width: 100%;
+        }
+
+        .sidebar-header {
+          padding: 10px 14px;
+        }
+
+        .sidebar-header h1 {
+          font-size: 0.95rem;
+          margin-bottom: 4px;
+          line-height: 1.3;
+        }
+
+        /* スマホ版ではサブタイトルや色花火案内を非表示にして、タイトルと注意事項のみ表示 */
+        .sidebar-header p,
+        .festival-info-row {
+          display: none !important;
+        }
+
+        .festival-info-box {
+          margin: 0;
+          padding: 0;
+        }
+
+        .festival-notice {
+          border-top: none;
+          padding-top: 0;
+          margin-top: 0;
+          font-size: 0.72rem;
+          line-height: 1.35;
+          color: #ffcdd2;
+        }
+
+        /* スマホ版では左タブ（フィルターバー・スポット一覧）を非表示 */
+        .filter-container,
+        .no-spots-msg,
+        .spot-list {
+          display: none !important;
+        }
+
+        .firework-controls {
+          top: 10px;
+          right: 10px;
+        }
+
+        .fw-btn {
+          padding: 6px 10px;
+          font-size: 0.72rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- 左サイドバー -->
+    <div id="sidebar">
+      <div class="sidebar-header">
+        <h1>熱田まつり花火大会（尚武祭）</h1>
+        <p style="opacity: 0.9; margin-bottom: 4px">
+          毎年6月5日（愛知県名古屋市熱田区）/ 打上げ数: 約1,000発
+        </p>
+
+        <div class="festival-info-box">
+          <div class="festival-info-row">
+            🎆 <strong>色花火:</strong> 19:45〜20:30（音花火 9:30-10:10 /
+            18:30-18:45）
+          </div>
+          <div class="festival-notice">
+            ⚠️
+            <strong>注意事項:</strong>
+            本サイトは非公式の参考マップです。開催日時・交通規制・各店舗の営業時間等は変更される場合があります。最新の公式案内を事前にご確認のうえ、現地の警備員や係員の指示に必ず従ってください。
+          </div>
+        </div>
+      </div>
+
+      <!-- フィルターバー（左タブ） -->
+      <div class="filter-container">
+        <div class="filter-header-row">
+          <div class="filter-title">
+            <span>🔍 条件で絞り込み</span>
+          </div>
+          <div class="filter-count-badge" id="filteredCountLabel">
+            全17件表示中
+          </div>
+        </div>
+        <div class="filter-chips" id="filterChips">
+          <button class="filter-chip active" data-filter="all">
+            🌟 すべて <span class="chip-count" id="count-all">17</span>
+          </button>
+          <button class="filter-chip" data-filter="paid">
+            🎟️ 有料 <span class="chip-count" id="count-paid">2</span>
+          </button>
+          <button class="filter-chip" data-filter="free">
+            🆓 無料 <span class="chip-count" id="count-free">15</span>
+          </button>
+          <button class="filter-chip" data-filter="close">
+            📍 近場 <span class="chip-count" id="count-close">7</span>
+          </button>
+          <button class="filter-chip" data-filter="distant">
+            🔭 遠方 <span class="chip-count" id="count-distant">4</span>
+          </button>
+          <button class="filter-chip" data-filter="quiet">
+            🍃 人の少なさ <span class="chip-count" id="count-quiet">9</span>
+          </button>
+          <button class="filter-chip" data-filter="convenience">
+            🚆 利便性 <span class="chip-count" id="count-convenience">8</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="noSpotsMessage" class="no-spots-msg">
+        <div class="msg-icon">🔍</div>
+        <div class="msg-text">条件に該当するスポットが見つかりませんでした</div>
+      </div>
+
+      <ul class="spot-list" id="spotList"></ul>
+    </div>
+
+    <!-- マップコンテナ & 花火演出 -->
+    <div id="map-wrapper">
+      <div id="map"></div>
+      <canvas id="fireworksCanvas"></canvas>
+      <div class="firework-controls">
+        <button
+          id="btnLaunchFirework"
+          class="fw-btn"
+          title="熱田神宮公園から花火を打ち上げます"
+        >
+          <span>🎆 花火を打ち上げる</span>
+        </button>
+        <button
+          id="btnToggleAutoFirework"
+          class="fw-btn active"
+          title="自動打ち上げのON/OFF"
+        >
+          <span id="autoStatusText">自動打ち上げ: ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+      // 特性メタ定義（有料・無料・近場・遠方・人の少なさ・利便性）
+      const FEATURE_CONFIG = {
+        paid: { label: "有料", icon: "🎟️", className: "feature-tag-paid" },
+        free: { label: "無料", icon: "🆓", className: "feature-tag-free" },
+        close: { label: "近場", icon: "📍", className: "feature-tag-close" },
+        distant: {
+          label: "遠方",
+          icon: "🔭",
+          className: "feature-tag-distant",
+        },
+        quiet: {
+          label: "人の少なさ",
+          icon: "🍃",
+          className: "feature-tag-quiet",
+        },
+        convenience: {
+          label: "利便性",
+          icon: "🚆",
+          className: "feature-tag-convenience",
+        },
+      };
+
+      // スポット一覧データ（熱田まつり花火大会 マスターデータ完全統合・フィルター特性タグ付与）
+      const spots = [
+        {
+          id: "launch_atsuta_park",
+          name: "【打上げ場所】熱田神宮公園",
+          category: "launch_site",
+          isLaunch: true,
+          lat: 35.1312,
+          lng: 136.9015,
+          address: "愛知県名古屋市熱田区旗屋1丁目10-45",
+          access: "地下鉄名城線「西高蔵駅」徒歩約5分",
+          desc: "花火打ち上げ会場（約1,000発）。熱田神宮境外社・西門から徒歩約15分。",
+          advice:
+            "打ち上げ時間帯は公園内立入禁止。周辺道路および橋梁で歩行者も含めた通行規制が敷かれます。",
+          features: ["free", "close"],
+        },
+        {
+          id: "atsuta_shrine",
+          name: "熱田神宮（本祭・奉納行事会場）",
+          category: "festival_main",
+          isLaunch: false,
+          lat: 35.1257,
+          lng: 136.909,
+          address: "愛知県名古屋市熱田区神宮1丁目1-1",
+          access:
+            "名鉄「神宮前駅」徒歩約3分、地下鉄名城線「熱田神宮西駅」「熱田神宮伝馬町駅」",
+          desc: "本祭・武道や芸能の奉納行事会場。参拝無料。夕方から献灯まきわらが点灯。",
+          advice:
+            "神宮境内は樹木に遮られ花火が見えづらいため、神事や屋台を楽しむ拠点向きです。",
+          features: ["free", "convenience"],
+        },
+        {
+          id: "shiratori_park",
+          name: "白鳥公園",
+          category: "classic_close",
+          isLaunch: false,
+          lat: 35.1308,
+          lng: 136.8985,
+          address: "愛知県名古屋市熱田区熱田西町1",
+          access: "地下鉄名城線「熱田神宮西駅」徒歩約10〜14分",
+          desc: "定番中の定番。打ち上げ会場の目の前で迫力抜群。広いので探せば空いた場所もあり。",
+          advice:
+            "大人気スポットのため混雑必至。隣接する熱田記念橋は例年18:00〜21:30通行禁止となるため迂回ルートに注意。",
+          features: ["free", "close"],
+        },
+        {
+          id: "nagoya_congress_center_lawn",
+          name: "名古屋国際会議場 南側芝生広場",
+          category: "classic_close",
+          isLaunch: false,
+          lat: 35.1322,
+          lng: 136.8974,
+          address: "愛知県名古屋市熱田区熱田西町1-1",
+          access: "地下鉄名城線「西高蔵駅」「日比野駅」徒歩約5〜8分",
+          desc: "白鳥公園の北側。近い割に空いており穴場。館内の展望レストラン「パステル」の団体予約等は年度により運用が異なる場合があります。",
+          advice:
+            "白鳥公園に比べて混雑が分散しやすく、座る場所を確保しやすい狙い目スポットです。",
+          features: ["free", "close", "quiet", "convenience"],
+        },
+        {
+          id: "horikawa_promenade",
+          name: "堀川沿い遊歩道（プロムナード）",
+          category: "classic_close",
+          isLaunch: false,
+          lat: 35.1278,
+          lng: 136.9012,
+          address: "愛知県名古屋市熱田区白鳥1丁目1〜熱田西町周辺",
+          access: "地下鉄名城線「熱田神宮西駅」「西高蔵駅」徒歩約10分",
+          desc: "白鳥公園〜国際会議場間のプロムナードが絶好。川沿いに視界が開ける。",
+          advice: "川沿いの歩道は通路を塞がないよう配慮が必要。",
+          features: ["free", "close"],
+        },
+        {
+          id: "hatayabashi",
+          name: "旗屋橋 周辺",
+          category: "classic_close",
+          isLaunch: false,
+          lat: 35.1345,
+          lng: 136.8998,
+          address: "愛知県名古屋市熱田区旗屋1丁目 / 熱田西町",
+          access: "地下鉄名城線「西高蔵駅」徒歩約5分",
+          desc: "熱田神宮公園北西側にかかる橋。通行止め以外の橋として視界が開けるポイント。",
+          advice:
+            "白鳥橋・御陵橋・旗屋橋での立ち止まり観覧・撮影自粛要請があるため、通行妨害にならないよう移動しながらの配慮が必要です。",
+          features: ["free", "close"],
+        },
+        {
+          id: "samurai_cruise_pier",
+          name: "サムライクルーズ白鳥・国際会議場前乗船場堤防",
+          category: "classic_close",
+          isLaunch: false,
+          lat: 35.132,
+          lng: 136.8992,
+          address: "愛知県名古屋市熱田区熱田西町1-1付近",
+          access: "地下鉄名城線「西高蔵駅」徒歩約8分、「日比野駅」徒歩約10分",
+          desc: "水面に近い堤防スポット。至近距離で見上げられる。",
+          advice:
+            "当日は混雑を極め、座席取りの争奪戦が予想されます。早めの確保が必須。",
+          features: ["free", "close"],
+        },
+        {
+          id: "kojima_biccamera_atsuta",
+          name: "コジマ×ビックカメラ熱田店",
+          category: "classic_close",
+          isLaunch: false,
+          lat: 35.1281,
+          lng: 136.8965,
+          address: "愛知県名古屋市熱田区大宝2丁目4-22",
+          access: "地下鉄名城線「日比野駅」徒歩約8分",
+          desc: "店舗周辺エリアの参考ポイント（※観覧用の開放施設ではありません）。周囲に高層建築が少ない方角から遠望できる場合があります。",
+          advice:
+            "お買い物目的以外の無断駐車や敷地内での長時間の滞留・観覧はお控えください。通常営業は20:00（花火開始から約15分後）までとなります。",
+          features: ["free", "close", "quiet", "convenience"],
+        },
+        {
+          id: "aeon_mall_atsuta_rooftop",
+          name: "イオンモール熱田（屋上駐車場）",
+          category: "jingu_east",
+          isLaunch: false,
+          lat: 35.1378,
+          lng: 136.9102,
+          address: "愛知県名古屋市熱田区六野1丁目2-11",
+          access: "金山総合駅南口より無料シャトルバスあり（運行状況要確認）、または徒歩約15分",
+          desc: "例年、屋上駐車場の観賞開放や金山駅からの無料シャトルバス運行が実施される場合があります。買い物・食事・トイレが利用しやすい環境です。",
+          advice:
+            "当日の屋上開放やシャトルバス運行の有無・利用条件は店舗の最新公式案内を必ずご確認ください。周辺道路や入出庫渋滞にもご注意ください。",
+          features: ["free", "convenience"],
+        },
+        {
+          id: "jingu_higashi_park",
+          name: "神宮東公園（北園・南園）",
+          category: "jingu_east",
+          isLaunch: false,
+          lat: 35.1275,
+          lng: 136.913,
+          address: "愛知県名古屋市熱田区六野2丁目5-19",
+          access: "名鉄「神宮前駅」徒歩約4〜10分、JR「熱田駅」徒歩約10分",
+          desc: "北側・南側エリアから遠望可能。混雑を避けて芝生エリアなどでゆったり過ごせる。",
+          advice:
+            "距離があるため音も花火も小さめで迫力には欠けます。またJR熱田駅東側の建築状況により視界が制限される可能性があります。",
+          features: ["free", "quiet", "convenience"],
+        },
+        {
+          id: "takakura_park",
+          name: "高蔵公園（高蔵遺跡）",
+          category: "jingu_east",
+          isLaunch: false,
+          lat: 35.1352,
+          lng: 136.9039,
+          address: "愛知県名古屋市熱田区高蔵町1",
+          access: "地下鉄名城線「西高蔵駅」徒歩約3分",
+          desc: "高座結御子神社の北側に位置する小高い公園。打上げ会場北東からの遠望スポット。",
+          advice:
+            "高台の抜けを利用した遠望向き。公園内の木々の隙間や開けた場所を探す必要があります。",
+          features: ["free", "quiet", "convenience"],
+        },
+        {
+          id: "jingu_overpass",
+          name: "神宮東公園西側・跨線歩道橋",
+          category: "jingu_east",
+          isLaunch: false,
+          lat: 35.126306,
+          lng: 136.912194,
+          address: "愛知県名古屋市熱田区六野2丁目周辺",
+          access: "名鉄「神宮前駅」またはJR「熱田駅」徒歩約8分",
+          desc: "落下防止ネット/フェンス越しになりますが、JR・名鉄線路上空で西側の視界が抜けており花火がよく見えます。",
+          advice:
+            "歩道橋上での滞留・三脚利用時は歩行者の邪魔にならないよう配慮し、警備誘導がある場合は指示に従ってください。",
+          features: ["free", "quiet"],
+        },
+        {
+          id: "atsuta_station_side",
+          name: "JR熱田駅東口〜線路沿い側道エリア",
+          category: "jingu_east",
+          isLaunch: false,
+          lat: 35.126722,
+          lng: 136.91125,
+          address: "愛知県名古屋市熱田区森後町周辺",
+          access: "JR「熱田駅」東口すぐ",
+          desc: "建物や障害物の隙間から見えるスポット。主要観覧地（白鳥公園等）に比べて人通りが少なく静かに見られます。",
+          advice:
+            "住宅地や線路沿いのため、近隣への配慮を心がけ、通行を妨げないよう静かに鑑賞しましょう。",
+          features: ["free", "quiet", "convenience"],
+        },
+        {
+          id: "ana_crowne_plaza_gran_court",
+          name: "ANAクラウンプラザホテルグランコート名古屋",
+          category: "special_paid",
+          isLaunch: false,
+          lat: 35.1428,
+          lng: 136.8995,
+          address: "愛知県名古屋市中区金山町1丁目1-1",
+          access: "各線「金山駅」南口すぐ",
+          desc: "会場から約1.6km（高さ134.5m）。例年、観賞券付ブッフェや高層階レストラン・ラウンジの特別プラン、宿泊プラン等が企画される場合があります。",
+          advice:
+            "完全予約制・限定席となる場合が多く、開催年のプラン有無や料金・階数はホテル公式ページにて最新情報をご確認ください。",
+          features: ["paid", "distant", "quiet", "convenience"],
+        },
+        {
+          id: "chubu_mirai_tower",
+          name: "中部電力 MIRAI TOWER（名古屋テレビ塔）",
+          category: "special_paid",
+          isLaunch: false,
+          lat: 35.1724,
+          lng: 136.9083,
+          address: "愛知県名古屋市中区錦3丁目6-15先",
+          access:
+            "地下鉄東山線・名城線「栄駅」徒歩約3分、名城線・桜通線「久屋大通駅」直結",
+          desc: "会場から約5.2km。屋内90m・屋外100mの展望台から夜景とともに遠望鑑賞。帰りにタワーのライトアップも楽しめる。",
+          advice:
+            "かなり遠景になりますが、都心のパノラマ夜景の中に小さく上がる花火を優雅に楽しめます。",
+          features: ["paid", "distant", "quiet", "convenience"],
+        },
+        {
+          id: "miyanowatashi_park",
+          name: "宮の渡し公園",
+          category: "viewing_distant",
+          isLaunch: false,
+          lat: 35.1189,
+          lng: 136.9072,
+          address: "愛知県名古屋市熱田区内田町",
+          access: "地下鉄名城線「熱田神宮伝馬町駅」徒歩約10分",
+          desc: "南側へ約1km強離れた新堀川沿いの歴史公園。視界が開けており、混雑を避けて遠景を楽しめます。",
+          advice:
+            "低い位置の花火は見えにくいため、上空に上がる大玉鑑賞向きです。",
+          features: ["free", "distant", "quiet"],
+        },
+        {
+          id: "kanayama_horikawa",
+          name: "金山近くの堀川沿い（遠景穴場）",
+          category: "viewing_distant",
+          isLaunch: false,
+          lat: 35.1432,
+          lng: 136.9015,
+          address: "愛知県名古屋市熱田区金山町周辺",
+          access: "各線「金山駅」南口徒歩約5〜8分",
+          desc: "北側へ約1.2kmほど離れた遠景エリア。帰りの電車の混雑を回避しやすく、地上からでも上空の花火が見えます。",
+          advice:
+            "仕掛け花火は見えませんが、人混みを避けて祭りの雰囲気を味わいたい場合に最適です。",
+          features: ["free", "distant", "quiet", "convenience"],
+        },
+      ];
+
+      // 地図初期化（名古屋・熱田神宮公園周辺を中心）
+      const map = L.map("map").setView([35.1315, 136.902], 15);
+
+      // CartoDB Dark Matter（Cloudflare Workers プロキシ経由）
+      const tileUrl =
+        "https://carto-proxy.atsuta-hanabi-map.workers.dev/dark_all/{z}/{x}/{y}{r}.png";
+
+      L.tileLayer(tileUrl, {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        maxZoom: 20,
+      }).addTo(map);
+
+      // マーカー保持用
+      const markers = {};
+
+      // GoogleマップURL生成
+      function createGMapUrl(lat, lng) {
+        return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+      }
+
+      // 左サイドバーリストとピンの初期化生成
+      const spotListEl = document.getElementById("spotList");
+
+      spots.forEach((spot) => {
+        // 1. カテゴリーごとのラベル・バッジ・マーカーカラー
+        let typeLabel = "観覧スポット";
+        let badgeClass = "badge-close";
+        let markerColor = "blue";
+
+        if (spot.isLaunch) {
+          typeLabel = "★ 打ち上げ地点";
+          badgeClass = "badge-launch";
+          markerColor = "blue";
+        } else if (spot.category === "festival_main") {
+          typeLabel = "⛩️ 本祭・奉納行事会場";
+          badgeClass = "badge-main";
+          markerColor = "blue";
+        } else if (spot.category === "special_paid") {
+          typeLabel = "💎 特別展望・ホテルプラン";
+          badgeClass = "badge-special";
+          markerColor = "blue";
+        } else if (spot.category === "jingu_east") {
+          typeLabel = "🌲 神宮東・穴場スポット";
+          badgeClass = "badge-east";
+          markerColor = "blue";
+        } else if (spot.category === "viewing_distant") {
+          typeLabel = "🔭 遠景穴場スポット";
+          badgeClass = "badge-distant";
+          markerColor = "blue";
+        } else if (spot.category === "classic_close") {
+          typeLabel = "📍 定番・至近スポット";
+          badgeClass = "badge-close";
+          markerColor = "blue";
+        }
+
+        const pinFill = spot.isLaunch ? "#e11d48" : "#2563eb";
+        const icon = L.divIcon({
+          className: "",
+          html: `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41" style="filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));"><path d="M12.5 0C5.6 0 0 5.6 0 12.5C0 21.9 12.5 41 12.5 41C12.5 41 25 21.9 25 12.5C25 5.6 19.4 0 12.5 0Z" fill="${pinFill}" stroke="#ffffff" stroke-width="1.5"/><circle cx="12.5" cy="12.5" r="4.5" fill="#ffffff"/></svg>`,
+          iconSize: [25, 41],
+          iconAnchor: [12, 41],
+          popupAnchor: [1, -34],
+        });
+
+        // 2. マップ上にピンを追加
+        const marker = L.marker([spot.lat, spot.lng], { icon: icon }).addTo(
+          map,
+        );
+
+        // 特性タグHTML生成（アイコン・専用カラーバッジ）
+        const featureTagsHtml = (spot.features || [])
+          .map((f) => {
+            const conf = FEATURE_CONFIG[f];
+            if (!conf) return "";
+            return `<span class="feature-tag ${conf.className}">${conf.icon} ${conf.label}</span>`;
+          })
+          .join("");
+
+        // ポップアップHTML作成
+        const popupHtml = `
+        <div style="min-width: 210px; max-width: 270px;">
+          <h4 style="margin: 0 0 4px 0; font-size: 14px;">${spot.name}</h4>
+          <span class="spot-badge ${badgeClass}">${typeLabel}</span>
+          <div class="spot-feature-tags">${featureTagsHtml}</div>
+          ${spot.access ? `<p style="margin: 0 0 4px 0; font-size: 11px; color: #555;"><strong>🚃:</strong> ${spot.access}</p>` : ""}
+          <p style="margin: 0 0 6px 0; font-size: 12px; color: #444; line-height: 1.4;">${spot.desc}</p>
+          <p style="margin: 0 0 8px 0; font-size: 11px; color: #c62828; line-height: 1.35;"><strong>アドバイス:</strong> ${spot.advice}</p>
+          <a href="${createGMapUrl(spot.lat, spot.lng)}" target="_blank" rel="noopener" class="gmap-btn">
+            <span>📍 Googleマップで開く</span>
+          </a>
+        </div>
+      `;
+        marker.bindPopup(popupHtml);
+        markers[spot.id] = marker;
+
+        // 3. 左タブ（サイドバーリスト）要素作成
+        const li = document.createElement("li");
+        li.className = `spot-item ${spot.isLaunch ? "launch-site" : ""}`;
+        li.id = `item-${spot.id}`;
+        li.innerHTML = `
+        <div class="spot-name">${spot.name}</div>
+        <span class="spot-badge ${badgeClass}">${typeLabel}</span>
+        <div class="spot-feature-tags">${featureTagsHtml}</div>
+        ${spot.access ? `<div class="spot-meta"><strong>🚃</strong> <span>${spot.access}</span></div>` : ""}
+        <div class="spot-desc">${spot.desc}</div>
+        <div class="spot-advice"><strong>アドバイス:</strong> ${spot.advice}</div>
+        <a href="${createGMapUrl(spot.lat, spot.lng)}" target="_blank" rel="noopener" class="gmap-btn" onclick="event.stopPropagation();">
+          <span>📍 Googleマップで開く</span>
+        </a>
+      `;
+
+        // リストクリック時の地図移動 & ポップアップ発火連動
+        li.addEventListener("click", () => {
+          selectSpot(spot);
+        });
+
+        spotListEl.appendChild(li);
+
+        // マーカー側クリック時のリストハイライト連動
+        marker.on("click", () => {
+          highlightListItem(spot.id);
+        });
+      });
+
+      // フィルター適用処理
+      function applyFilter(filterKey) {
+        document.querySelectorAll(".filter-chip").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.filter === filterKey);
+        });
+
+        let visibleCount = 0;
+        spots.forEach((spot) => {
+          const isMatch =
+            filterKey === "all" ||
+            (spot.features && spot.features.includes(filterKey));
+
+          // サイドバーリスト項目の表示/非表示
+          const li = document.getElementById(`item-${spot.id}`);
+          if (li) {
+            li.style.display = isMatch ? "block" : "none";
+          }
+
+          // 地図マーカーの表示/非表示連動
+          const marker = markers[spot.id];
+          if (marker) {
+            if (isMatch) {
+              if (!map.hasLayer(marker)) map.addLayer(marker);
+            } else {
+              if (map.hasLayer(marker)) map.removeLayer(marker);
+            }
+          }
+
+          if (isMatch) visibleCount++;
+        });
+
+        // 該当なしメッセージの表示切替
+        const noMsg = document.getElementById("noSpotsMessage");
+        if (noMsg) {
+          noMsg.style.display = visibleCount === 0 ? "block" : "none";
+        }
+
+        // 件数バッジのテキスト更新
+        const countLabel = document.getElementById("filteredCountLabel");
+        if (countLabel) {
+          if (filterKey === "all") {
+            countLabel.textContent = `全${spots.length}件表示中`;
+          } else {
+            const conf = FEATURE_CONFIG[filterKey];
+            const labelText = conf ? `${conf.icon} ${conf.label}` : filterKey;
+            countLabel.textContent = `${labelText}: ${visibleCount}件表示中`;
+          }
+        }
+      }
+
+      // フィルターチップクリック設定
+      document.querySelectorAll(".filter-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const filterKey = btn.dataset.filter;
+          applyFilter(filterKey);
+        });
+      });
+
+      // 各フィルター件数を自動集計
+      function updateFilterCounts() {
+        const filterKeys = [
+          "all",
+          "paid",
+          "free",
+          "close",
+          "distant",
+          "quiet",
+          "convenience",
+        ];
+        filterKeys.forEach((key) => {
+          const el = document.getElementById(`count-${key}`);
+          if (el) {
+            const count =
+              key === "all"
+                ? spots.length
+                : spots.filter((s) => s.features && s.features.includes(key))
+                    .length;
+            el.textContent = count;
+          }
+        });
+      }
+      updateFilterCounts();
+
+      // 地点選択処理
+      function selectSpot(spot) {
+        map.flyTo([spot.lat, spot.lng], 16, { duration: 0.8 });
+        markers[spot.id].openPopup();
+        highlightListItem(spot.id);
+
+        // 打ち上げ場所が選ばれた場合は華やかに花火を発射
+        if (spot.isLaunch) {
+          launchFireworksCluster();
+        }
+      }
+
+      // list active toggle
+      function highlightListItem(spotId) {
+        document
+          .querySelectorAll(".spot-item")
+          .forEach((el) => el.classList.remove("active"));
+        const activeEl = document.getElementById(`item-${spotId}`);
+        if (activeEl) {
+          activeEl.classList.add("active");
+          activeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      /* ============================================================
+           花火アニメーション（黄金の棒の上昇・頂点爆発・淡い5色）
+           ============================================================ */
+      const fwCanvas = document.getElementById("fireworksCanvas");
+      const fwCtx = fwCanvas.getContext("2d");
+      const mapWrapper = document.getElementById("map-wrapper");
+
+      // キャンバスサイズ同期
+      function resizeFwCanvas() {
+        fwCanvas.width = mapWrapper.clientWidth;
+        fwCanvas.height = mapWrapper.clientHeight;
+        if (typeof map !== "undefined" && map) {
+          map.invalidateSize();
+        }
+      }
+      window.addEventListener("resize", resizeFwCanvas);
+      resizeFwCanvas();
+
+      // 薄い5色（ビビッドではなく上品なパステル・ペールトーン）
+      const PALE_COLORS = [
+        { name: "薄い赤", h: 350, s: 75, l: 74 }, // 桜紅
+        { name: "薄い青", h: 205, s: 78, l: 75 }, // 水浅葱
+        { name: "薄い黄色", h: 48, s: 85, l: 72 }, // 淡黄・クリーム
+        { name: "薄い緑", h: 140, s: 60, l: 72 }, // 若草・ミント
+        { name: "薄い紫", h: 275, s: 68, l: 76 }, // 藤紫・ラベンダー
+      ];
+
+      let rockets = [];
+      let particles = [];
+      let sparkles = [];
+      let autoLaunchTimer = null;
+      let isAutoLaunch = true;
+
+      // 黄金の昇り火花（上昇中に零れ落ちる火の粉）
+      // Launch spot coordinate helper
+      function getLaunchLocation() {
+        const launchSpot = spots.find((s) => s.isLaunch) || spots[0];
+        return [launchSpot.lat, launchSpot.lng];
+      }
+
+      // Rising sparkle (offset from anchor)
+      class Sparkle {
+        constructor(anchorCoord, offsetX, offsetY) {
+          this.anchorCoord = anchorCoord;
+          this.offsetX = offsetX + (Math.random() - 0.5) * 4;
+          this.offsetY = offsetY;
+          this.vx = (Math.random() - 0.5) * 1.2;
+          this.vy = Math.random() * 1.5 + 0.5;
+          this.alpha = 0.9;
+          this.decay = Math.random() * 0.04 + 0.03;
+          this.size = Math.random() * 1.5 + 1;
+        }
+        update() {
+          this.offsetX += this.vx;
+          this.offsetY += this.vy;
+          this.alpha -= this.decay;
+          return this.alpha > 0;
+        }
+        draw(ctx, basePt) {
+          const x = basePt.x + this.offsetX;
+          const y = basePt.y + this.offsetY;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(x, y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 220, 120, ${this.alpha})`;
+          ctx.shadowColor = "rgba(255, 200, 80, 0.8)";
+          ctx.shadowBlur = 4;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Golden rocket rising from launch site
+      class GoldenRocket {
+        constructor(anchorCoord, targetOffsetX, targetOffsetY, colorScheme) {
+          this.anchorCoord = anchorCoord;
+          this.offsetX = (Math.random() - 0.5) * 6;
+          this.offsetY = 0;
+          this.targetOffsetX = targetOffsetX;
+          this.targetOffsetY = targetOffsetY;
+          this.colorScheme = colorScheme;
+          this.history = [];
+          const dist = Math.hypot(
+            this.targetOffsetX - this.offsetX,
+            this.targetOffsetY - this.offsetY,
+          );
+          this.speed = Math.max(3.8, dist / 42);
+        }
+
+        update() {
+          this.history.push({ offsetX: this.offsetX, offsetY: this.offsetY });
+          if (this.history.length > 18) {
+            this.history.shift();
+          }
+
+          const dx = this.targetOffsetX - this.offsetX;
+          const dy = this.targetOffsetY - this.offsetY;
+          const dist = Math.hypot(dx, dy);
+
+          if (Math.random() < 0.6) {
+            sparkles.push(
+              new Sparkle(this.anchorCoord, this.offsetX, this.offsetY),
+            );
+          }
+
+          if (dist < this.speed || this.offsetY <= this.targetOffsetY) {
+            this.explode();
+            return false;
+          } else {
+            const angle = Math.atan2(dy, dx);
+            this.offsetX += Math.cos(angle) * this.speed;
+            this.offsetY += Math.sin(angle) * this.speed;
+            return true;
+          }
+        }
+
+        draw(ctx, basePt) {
+          if (this.history.length < 2) return;
+
+          ctx.save();
+          ctx.beginPath();
+          const p0 = this.history[0];
+          ctx.moveTo(basePt.x + p0.offsetX, basePt.y + p0.offsetY);
+          for (let i = 1; i < this.history.length; i++) {
+            const pt = this.history[i];
+            ctx.lineTo(basePt.x + pt.offsetX, basePt.y + pt.offsetY);
+          }
+          ctx.strokeStyle = "rgba(255, 215, 90, 0.85)";
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = "round";
+          ctx.shadowColor = "rgba(255, 235, 140, 0.9)";
+          ctx.shadowBlur = 8;
+          ctx.stroke();
+
+          ctx.beginPath();
+          const startIdx = Math.max(0, this.history.length - 8);
+          ctx.moveTo(
+            basePt.x + this.history[startIdx].offsetX,
+            basePt.y + this.history[startIdx].offsetY,
+          );
+          for (let i = startIdx + 1; i < this.history.length; i++) {
+            ctx.lineTo(
+              basePt.x + this.history[i].offsetX,
+              basePt.y + this.history[i].offsetY,
+            );
+          }
+          ctx.strokeStyle = "rgba(255, 250, 220, 0.95)";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          const currX = basePt.x + this.offsetX;
+          const currY = basePt.y + this.offsetY;
+          ctx.beginPath();
+          ctx.arc(currX, currY, 3, 0, Math.PI * 2);
+          ctx.fillStyle = "#fff8dc";
+          ctx.shadowColor = "#ffd700";
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        explode() {
+          const particleCount = 75;
+          const baseColors =
+            this.colorScheme === "mixed" ? null : this.colorScheme;
+
+          for (let i = 0; i < particleCount; i++) {
+            const angle =
+              ((Math.PI * 2) / particleCount) * i + (Math.random() - 0.5) * 0.2;
+            const speed =
+              (Math.random() * 0.4 + 0.8) * (Math.random() < 0.2 ? 2.2 : 3.8);
+
+            let c;
+            if (baseColors) {
+              c = baseColors;
+            } else {
+              c = PALE_COLORS[i % PALE_COLORS.length];
+            }
+
+            particles.push(
+              new FireworkParticle(
+                this.anchorCoord,
+                this.targetOffsetX,
+                this.targetOffsetY,
+                angle,
+                speed,
+                c,
+              ),
+            );
+          }
+        }
+      }
+
+      // Particle explosion
+      class FireworkParticle {
+        constructor(anchorCoord, offsetX, offsetY, angle, speed, color) {
+          this.anchorCoord = anchorCoord;
+          this.offsetX = offsetX;
+          this.offsetY = offsetY;
+          this.vx = Math.cos(angle) * speed;
+          this.vy = Math.sin(angle) * speed;
+          this.color = color;
+          this.alpha = 1.0;
+          this.decay = Math.random() * 0.012 + 0.014;
+          this.friction = 0.965;
+          this.gravity = 0.048;
+          this.history = [];
+        }
+
+        update() {
+          this.history.push({ offsetX: this.offsetX, offsetY: this.offsetY });
+          if (this.history.length > 5) {
+            this.history.shift();
+          }
+
+          this.vx *= this.friction;
+          this.vy *= this.friction;
+          this.vy += this.gravity;
+
+          this.offsetX += this.vx;
+          this.offsetY += this.vy;
+          this.alpha -= this.decay;
+
+          return this.alpha > 0;
+        }
+
+        draw(ctx, basePt) {
+          const currX = basePt.x + this.offsetX;
+          const currY = basePt.y + this.offsetY;
+
+          ctx.save();
+          if (this.history.length > 1) {
+            ctx.beginPath();
+            const p0 = this.history[0];
+            ctx.moveTo(basePt.x + p0.offsetX, basePt.y + p0.offsetY);
+            for (let i = 1; i < this.history.length; i++) {
+              const pt = this.history[i];
+              ctx.lineTo(basePt.x + pt.offsetX, basePt.y + pt.offsetY);
+            }
+            ctx.strokeStyle = `hsla(${this.color.h}, ${this.color.s}%, ${this.color.l}%, ${this.alpha * 0.6})`;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+
+          let displayAlpha = this.alpha;
+          if (this.alpha < 0.4 && Math.random() < 0.3) {
+            displayAlpha = Math.max(0, this.alpha - 0.2);
+          }
+
+          ctx.beginPath();
+          ctx.arc(currX, currY, 2.0, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${this.color.h}, ${this.color.s}%, ${this.color.l}%, ${displayAlpha})`;
+          ctx.shadowColor = `hsla(${this.color.h}, ${this.color.s}%, ${this.color.l}%, 0.9)`;
+          ctx.shadowBlur = 6;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Launch single firework anchored to launch site
+      function launchSingleFirework() {
+        const launchCoord = getLaunchLocation();
+        const targetOffsetX = (Math.random() - 0.5) * 60;
+        const targetOffsetY = -(170 + Math.random() * 90);
+
+        let selectedColor;
+        if (Math.random() < 0.3) {
+          selectedColor = "mixed";
+        } else {
+          selectedColor =
+            PALE_COLORS[Math.floor(Math.random() * PALE_COLORS.length)];
+        }
+
+        rockets.push(
+          new GoldenRocket(
+            launchCoord,
+            targetOffsetX,
+            targetOffsetY,
+            selectedColor,
+          ),
+        );
+      }
+
+      // Launch fireworks cluster
+      function launchFireworksCluster() {
+        launchSingleFirework();
+        setTimeout(launchSingleFirework, 280);
+        setTimeout(launchSingleFirework, 600);
+      }
+
+      // Animation loop tracking map container point
+      function animateFireworks() {
+        fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+        const launchCoord = getLaunchLocation();
+        const basePt = map.latLngToContainerPoint(launchCoord);
+
+        sparkles = sparkles.filter((s) => {
+          const alive = s.update();
+          if (alive) s.draw(fwCtx, basePt);
+          return alive;
+        });
+
+        rockets = rockets.filter((r) => {
+          const alive = r.update();
+          r.draw(fwCtx, basePt);
+          return alive;
+        });
+
+        particles = particles.filter((p) => {
+          const alive = p.update();
+          if (alive) p.draw(fwCtx, basePt);
+          return alive;
+        });
+
+        requestAnimationFrame(animateFireworks);
+      }
+      requestAnimationFrame(animateFireworks);
+
+      function startAutoLaunch() {
+        if (autoLaunchTimer) clearInterval(autoLaunchTimer);
+        autoLaunchTimer = setInterval(() => {
+          if (isAutoLaunch) {
+            launchSingleFirework();
+          }
+        }, 2600);
+      }
+      startAutoLaunch();
+
+      // 最初の1発を1秒後に打ち上げ
+      setTimeout(launchSingleFirework, 1000);
+
+      // ボタン操作設定
+      const btnLaunch = document.getElementById("btnLaunchFirework");
+      const btnToggleAuto = document.getElementById("btnToggleAutoFirework");
+      const autoStatusText = document.getElementById("autoStatusText");
+
+      if (btnLaunch) {
+        btnLaunch.addEventListener("click", () => {
+          launchFireworksCluster();
+        });
+      }
+
+      if (btnToggleAuto) {
+        btnToggleAuto.addEventListener("click", () => {
+          isAutoLaunch = !isAutoLaunch;
+          if (isAutoLaunch) {
+            btnToggleAuto.classList.add("active");
+            autoStatusText.textContent = "自動打ち上げ: ON";
+          } else {
+            btnToggleAuto.classList.remove("active");
+            autoStatusText.textContent = "自動打ち上げ: OFF";
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
