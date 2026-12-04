@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self';">
-    <title>作成物 | Portfolio</title>
+    <title>mocha ツールポータル</title>
     <script>
         if (window.top !== window.self) {
             window.top.location = window.self.location;
@@ -15,12 +15,26 @@
     <script src="js/env-detector.js"></script>
     <style>
         :root {
-            --primary-color: #007AFF;
-            /* アクセントカラー（青） */
+            --primary-color: #005ec4;
+            --primary-hover: #004999;
+            --primary-focus-ring: rgba(0, 94, 196, 0.25);
             --bg-color: #f0f2f5;
             --card-bg: #ffffff;
             --text-main: #1d1d1f;
-            --text-sub: #6e6e73;
+            --text-sub: #595959;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 3px solid var(--primary-color);
+            outline-offset: 2px;
         }
 
         body {
@@ -33,20 +47,173 @@
         }
 
         header {
-            padding: 80px 20px 40px;
+            padding: 64px 20px 32px;
             text-align: center;
         }
 
         header h1 {
-            font-size: 2.8rem;
+            font-size: 2.6rem;
             font-weight: 700;
             margin: 0;
         }
 
+        .header-subtitle {
+            font-size: 1.05rem;
+            color: var(--text-sub);
+            font-weight: 400;
+            margin: 10px auto 0;
+            max-width: 640px;
+        }
+
+        .header-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .header-nav-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--primary-color);
+            background-color: var(--card-bg);
+            border: 1px solid #d0d7de;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        .header-nav-link:hover {
+            background-color: #eef4fc;
+            border-color: var(--primary-color);
+        }
+
+        .header-nav-link.primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .header-nav-link.primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
         .container {
             max-width: 1100px;
-            margin: 0 auto 80px;
+            margin: 0 auto 72px;
             padding: 0 20px;
+        }
+
+        /* 検索・カテゴリ絞り込み */
+        .tool-controls {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .tool-controls-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            justify-content: space-between;
+        }
+
+        .search-box {
+            flex: 1 1 280px;
+        }
+
+        .search-box input[type="search"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            border: 1px solid #d0d7de;
+            border-radius: 10px;
+            background-color: #ffffff;
+            color: var(--text-main);
+            font-family: inherit;
+        }
+
+        .search-box input[type="search"]:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-focus-ring);
+        }
+
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .category-tab {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid #d0d7de;
+            background-color: #ffffff;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        .category-tab:hover {
+            background-color: #f3f6fa;
+            border-color: var(--primary-color);
+        }
+
+        .category-tab[aria-pressed="true"] {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .filter-status {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-sub);
+        }
+
+        .empty-state {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 40px 24px;
+            text-align: center;
+            color: var(--text-sub);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .empty-state p {
+            margin: 0 0 16px 0;
+            font-size: 0.95rem;
+        }
+
+        .reset-filter-btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--primary-color);
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .reset-filter-btn:hover {
+            background-color: var(--primary-hover);
         }
 
         .project-grid {
@@ -82,26 +249,27 @@
             margin-bottom: 20px;
         }
 
-        /* 使用技術のタグ */
+        /* 使用技術のタグ（補助情報） */
         .tech-stack {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 6px;
+            margin-top: 4px;
             margin-bottom: 20px;
         }
 
         .tech-tag {
-            background: #eef2f6;
-            color: #444;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 600;
+            background: #f3f4f6;
+            color: var(--text-sub);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.72rem;
+            font-weight: 500;
         }
 
         /* こだわった点 */
         .highlights {
-            margin-bottom: 25px;
+            margin-bottom: 14px;
             padding: 0;
             list-style: none;
             border-top: 1px solid #f0f0f0;
@@ -130,17 +298,17 @@
             display: inline-block;
             text-align: center;
             background: var(--primary-color);
-            color: white;
+            color: #ffffff;
             text-decoration: none;
             padding: 12px;
             border-radius: 10px;
             font-weight: 600;
             font-size: 0.9rem;
-            transition: opacity 0.2s;
+            transition: background-color 0.2s;
         }
 
         .view-link:hover {
-            opacity: 0.85;
+            background: var(--primary-hover);
         }
 
         @media (max-width: 600px) {
@@ -150,149 +318,6 @@
 
             .project-grid {
                 grid-template-columns: 1fr;
-            }
-        }
-
-        /* --- ここから利用規約モーダル用CSS --- */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.75);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            backdrop-filter: blur(5px);
-        }
-
-        .modal-content {
-            background: var(--card-bg);
-            padding: 40px;
-            border-radius: 18px;
-            max-width: 450px;
-            width: 90%;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        }
-
-        .modal-content h2 {
-            margin-top: 0;
-            margin-bottom: 20px;
-            color: var(--text-main);
-            border-left: none;
-            padding-left: 0;
-        }
-
-        .modal-content p {
-            text-align: left;
-            font-size: 0.95rem;
-            margin-bottom: 30px;
-            color: var(--text-sub);
-        }
-
-        .modal-button {
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 14px 30px;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: opacity 0.2s;
-            width: 100%;
-        }
-
-        .modal-button:hover {
-            opacity: 0.85;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* --- ここからロード画面用CSS --- */
-        #loader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: var(--bg-color);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 10000;
-            transition: opacity 0.5s ease, visibility 0.5s;
-        }
-
-        .loader-content {
-            text-align: center;
-            animation: fadeInOut 1.5s infinite;
-        }
-
-        .loader-logo {
-            font-size: 2rem;
-            font-weight: 700;
-            letter-spacing: -1px;
-            color: var(--text-main);
-            margin-bottom: 20px;
-        }
-
-        .loader-dots {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .dot {
-            width: 12px;
-            height: 12px;
-            background-color: var(--primary-color);
-            border-radius: 50%;
-            animation: dotFlashing 1.4s infinite;
-        }
-
-        .dot:nth-child(2) {
-            animation-delay: 0.2s;
-        }
-
-        .dot:nth-child(3) {
-            animation-delay: 0.4s;
-        }
-
-        #loader.loaded {
-            opacity: 0;
-            visibility: hidden;
-        }
-
-        @keyframes fadeInOut {
-
-            0%,
-            100% {
-                opacity: 0.6;
-            }
-
-            50% {
-                opacity: 1;
-            }
-        }
-
-        @keyframes dotFlashing {
-
-            0%,
-            80%,
-            100% {
-                opacity: 0.2;
-                transform: scale(0.8);
-            }
-
-            40% {
-                opacity: 1;
-                transform: scale(1);
             }
         }
 
@@ -338,13 +363,12 @@
             gap: 10px;
         }
 
-        /* --- Julesサ終・開発環境移行お知らせボックス --- */
+        /* --- 不具合対応の体制移行お知らせボックス --- */
         .jules-notice-box {
-            background-color: #fff9eb;
-            border: 1px solid #f9d8a7;
-            border-left: 5px solid #f59e0b;
+            background-color: #fffbeb;
+            border: 1px solid #f0c987;
             border-radius: 8px;
-            padding: 16px 18px;
+            padding: 14px 16px;
             margin-bottom: 20px;
             font-size: 13.5px;
             line-height: 1.6;
@@ -357,13 +381,13 @@
             gap: 10px;
             font-size: 14px;
             font-weight: 700;
-            color: #b45309;
-            margin-bottom: 10px;
+            color: #92400e;
+            margin-bottom: 8px;
             flex-wrap: wrap;
         }
 
         .jules-notice-badge {
-            background: #f59e0b;
+            background: #b45309;
             color: #ffffff;
             font-size: 0.75rem;
             font-weight: 700;
@@ -373,11 +397,7 @@
         }
 
         .jules-notice-content p {
-            margin: 0 0 8px 0;
-        }
-
-        .jules-notice-content p:last-child {
-            margin-bottom: 0;
+            margin: 0;
         }
 
         .bug-report-card .form-group {
@@ -414,7 +434,6 @@
             border-radius: 8px;
             background-color: #ffffff;
             color: var(--text-main);
-            outline: none;
             font-family: inherit;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
@@ -422,8 +441,8 @@
         .bug-report-card input[type="text"]:focus,
         .bug-report-card select:focus,
         .bug-report-card textarea:focus {
-            border-color: #0969da;
-            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.2);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-focus-ring);
         }
 
         .bug-report-card textarea {
@@ -437,15 +456,21 @@
             border-radius: 8px;
             padding: 14px;
             font-size: 13px;
-            color: var(--text-sub, #656d76);
+            color: var(--text-sub);
         }
 
         .bug-report-card .screenshot-guide strong {
             color: var(--text-main);
         }
 
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
         .bug-report-card .submit-btn {
-            background-color: #0969da;
+            background-color: var(--primary-color);
             color: #ffffff;
             font-size: 15px;
             font-weight: 600;
@@ -458,11 +483,64 @@
             justify-content: center;
             align-items: center;
             gap: 8px;
+            font-family: inherit;
             transition: background-color 0.2s;
         }
 
         .bug-report-card .submit-btn:hover {
-            background-color: #0854b0;
+            background-color: var(--primary-hover);
+        }
+
+        .bug-report-card .secondary-btn {
+            background-color: #ffffff;
+            color: var(--primary-color);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 11px 20px;
+            border: 1px solid var(--primary-color);
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-family: inherit;
+            transition: background-color 0.2s;
+        }
+
+        .bug-report-card .secondary-btn:hover {
+            background-color: #eef4fc;
+        }
+
+        .form-feedback {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        .form-feedback.success {
+            background-color: #eaf7ed;
+            border: 1px solid #a7dfb5;
+            color: #1b5e20;
+        }
+
+        .form-feedback.warning {
+            background-color: #fffbeb;
+            border: 1px solid #f0c987;
+            color: #78350f;
+        }
+
+        .form-feedback.error {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .form-feedback a {
+            display: inline-block;
+            margin-top: 6px;
+            color: var(--primary-color);
+            font-weight: 700;
+            text-decoration: underline;
         }
 
         /* --- セキュリティ・安全性のお知らせバナー用CSS --- */
@@ -495,6 +573,13 @@
             flex-shrink: 0;
         }
 
+        .safety-banner a {
+            color: #1b5e20;
+            font-weight: 700;
+            text-decoration: underline;
+            margin-left: 6px;
+        }
+
         @media (max-width: 600px) {
             .safety-banner {
                 flex-direction: column;
@@ -505,146 +590,82 @@
             }
         }
 
-        /* --- メンテナンス完了お知らせバナー --- */
-        .maintenance-banner {
-            max-width: 760px;
-            margin: 20px auto 0;
-            background: #e8f4fd;
-            border: 1px solid #b6e0fe;
-            border-radius: 12px;
-            padding: 12px 18px;
-            font-size: 0.88rem;
-            color: #0b5394;
+        .site-footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-sub);
+            font-size: 0.9rem;
+        }
+
+        .site-footer p {
+            margin: 0 0 10px 0;
+        }
+
+        .site-footer nav {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            line-height: 1.5;
-            text-align: left;
-            box-shadow: 0 2px 8px rgba(11, 83, 148, 0.05);
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 16px;
         }
 
-        .maintenance-content {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .site-footer a {
+            color: var(--text-sub);
+            text-decoration: none;
         }
 
-        .maintenance-badge {
-            background: #007aff;
-            color: #ffffff;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 3px 10px;
-            border-radius: 999px;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .maintenance-close-btn {
-            background: none;
-            border: none;
-            color: #0b5394;
-            font-size: 1.3rem;
-            line-height: 1;
-            cursor: pointer;
-            padding: 2px 6px;
-            border-radius: 4px;
-            opacity: 0.7;
-            transition: opacity 0.2s, background-color 0.2s;
-            flex-shrink: 0;
-        }
-
-        .maintenance-close-btn:hover {
-            opacity: 1;
-            background-color: rgba(11, 83, 148, 0.1);
-        }
-
-        @media (max-width: 600px) {
-            .maintenance-banner {
-                flex-direction: row;
-                align-items: flex-start;
-                padding: 14px 16px;
-                font-size: 0.84rem;
-            }
-
-            .maintenance-content {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 6px;
-            }
+        .site-footer a:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
         }
     </style>
     <script>
-        if (!localStorage.getItem('tosAgreed')) {
-            window.location.href = 'terms.html';
-        }
+        try {
+            if (!localStorage.getItem('tosAgreed')) {
+                window.location.href = 'terms.html';
+            }
+        } catch (e) { }
     </script>
 </head>
 
 <body>
 
-    <div id="tosModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h2>利用規約への同意</h2>
-            <p>
-                本サイトのツールを利用するには、利用規約への同意が必要です。<br><br>
-                ・各ツールは<strong>自己責任</strong>でご利用ください。<br>
-                ・データの破損等について開発者は責任を負いません。<br>
-                ・プログラムの無断改変や再配布は禁止します。<br><br>
-                詳細は<a href="terms.html" target="_blank" style="color: #007AFF;">利用規約ページ</a>をご確認ください。
-            </p>
-            <button id="agreeButton" class="modal-button">規約に同意してサイトに入る</button>
-        </div>
-    </div>
-
-    <div id="loader">
-        <div class="loader-content">
-            <div class="loader-logo">mocha</div>
-            <div class="loader-dots">
-                <div class="dot"></div>
-                <div class="dot"></div>
-                <div class="dot"></div>
-            </div>
-        </div>
-    </div>
-
     <header>
-        <h1>作成物</h1>
-        <h2 style="font-size: 1.2rem; color: var(--text-sub); font-weight: normal; margin-top: 10px;">
-            主にGemini等AIで作成した私的に欲しかったツールを公開しています</h2>
+        <h1>mocha ツールポータル</h1>
+        <p class="header-subtitle">普段使いや趣味のために作成した、ブラウザですぐ使えるツール集です。</p>
 
-        <!-- メンテナンス完了お知らせバナー（1日間限定表示） -->
-        <div id="maintenanceBanner" class="maintenance-banner" style="display: none;">
-            <div class="maintenance-content">
-                <span class="maintenance-badge">お知らせ</span>
-                <span>メンテナンスは正常に終了しました。ご協力ありがとうございました。<a href="maintenance-report.html"
-                        style="color: #0b5394; font-weight: 700; text-decoration: underline; margin-left: 6px;">詳細はこちら</a></span>
-            </div>
-            <button type="button" class="maintenance-close-btn" id="maintenanceCloseBtn"
-                aria-label="閉じる">&times;</button>
-        </div>
+        <nav class="header-nav" aria-label="ページ内移動">
+            <a href="#tools" class="header-nav-link">ツール一覧を見る</a>
+            <a href="#bug-report" class="header-nav-link primary">不具合を報告する</a>
+        </nav>
 
         <div class="safety-banner">
-            <span class="safety-badge">✓ 安全性のお知らせ</span>
-            <span>当サイトの全ツールはブラウザ上（JavaScript/HTML）で完結して動作しており、<strong>PHPは一切利用していません</strong>。昨今のPHP脆弱性（php2shell等）の危険性は一切ございませんので、安心してご利用ください。<a
-                    href="maintenance-report.html"
-                    style="color: #2e7d32; font-weight: 700; text-decoration: underline; margin-left: 6px;">詳細はこちら</a></span>
+            <span class="safety-badge">✓ 安心・ブラウザ完結</span>
+            <span>当サイトの全ツールはお使いのブラウザ内だけで動作し、入力データが外部サーバーに送信・保存されることはありません。安心してご利用いただけます。<a
+                    href="maintenance-report.html">詳細はこちら</a></span>
         </div>
     </header>
 
-    <div class="container">
+    <div id="tools" class="container">
+        <div class="tool-controls">
+            <div class="tool-controls-top">
+                <div class="search-box">
+                    <input type="search" id="toolSearch" placeholder="ツール名や用途で検索（/ キーで移動）" aria-label="ツールを検索">
+                </div>
+                <div class="category-tabs" role="group" aria-label="カテゴリ絞り込み">
+                    <button type="button" class="category-tab" data-category="all" aria-pressed="true">すべて</button>
+                    <button type="button" class="category-tab" data-category="utility" aria-pressed="false">実用・ツール</button>
+                    <button type="button" class="category-tab" data-category="game-hobby" aria-pressed="false">ゲーム・趣味</button>
+                    <button type="button" class="category-tab" data-category="learn-guide" aria-pressed="false">学習・ガイド</button>
+                </div>
+            </div>
+            <p id="filterStatus" class="filter-status" aria-live="polite">全 14 件のツールを表示中</p>
+        </div>
+
         <div class="project-grid">
 
-            <div class="project-card">
+            <div class="project-card" data-category="utility">
                 <h2 class="project-title">ブラウザ完結型 順番待ち＆POSレジ</h2>
                 <p class="project-desc">サーバー不要でブラウザのローカルストレージとAPIを活用した、イベント・飲食店向けのリアルタイム受付・会計システムです。</p>
-
-                <div class="tech-stack">
-                    <span class="tech-tag">HTML5 / CSS3</span>
-                    <span class="tech-tag">JavaScript (BroadcastChannel API)</span>
-                    <span class="tech-tag">Web Speech API</span>
-                </div>
 
                 <ul class="highlights">
                     <li>バックエンド構築なしで、複数タブ（端末）間の完全リアルタイムデータ同期を実現</li>
@@ -652,104 +673,104 @@
                     <li>Web音声合成による自動アナウンスや、独自アルゴリズムによる待ち時間のリアルタイム算出機能</li>
                 </ul>
 
-                <a href="apps/pos-queue/index.html" class="view-link" target="_blank">システムポータルを開く</a>
-            </div>
-
-            <div class="project-card">
-                <h2 class="project-title">BVE CSV 時間補間ツール</h2>
-                <p class="project-desc">BVE Trainsimの駅リストCSVにおいて、未入力（空白）となっている到着・出発時刻を自動計算して補完するWebツールです。</p>
                 <div class="tech-stack">
                     <span class="tech-tag">HTML5 / CSS3</span>
-                    <span class="tech-tag">JavaScript (Vanilla JS)</span>
+                    <span class="tech-tag">JavaScript (BroadcastChannel API)</span>
+                    <span class="tech-tag">Web Speech API</span>
                 </div>
+
+                <a href="apps/pos-queue/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
+            </div>
+
+            <div class="project-card" data-category="utility">
+                <h2 class="project-title">BVE CSV 時間補間ツール</h2>
+                <p class="project-desc">BVE Trainsimの駅リストCSVにおいて、未入力（空白）となっている到着・出発時刻を自動計算して補完するWebツールです。</p>
                 <ul class="highlights">
                     <li>Shift-JIS形式の解析に対応し、日本語環境のCSVでも文字化けせず読み込み可能</li>
                     <li>ドラッグ&ドロップによる直感的な操作と、補間箇所を視覚的に判別できるプレビュー機能</li>
                     <li>15秒間隔のステップ計算ロジックにより、時刻表作成の工数を大幅に削減</li>
                 </ul>
-                <a href="apps\bve-csv\index.html" class="view-link" target="_blank">アプリを開く</a>
+                <div class="tech-stack">
+                    <span class="tech-tag">HTML5 / CSS3</span>
+                    <span class="tech-tag">JavaScript (Vanilla JS)</span>
+                </div>
+                <a href="apps/bve-csv/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
             </div>
 
-            <div class="project-card">
+            <div class="project-card" data-category="game-hobby">
                 <h2 class="project-title">Minecraft コマンドコンバーター</h2>
                 <p class="project-desc">統合版マインクラフト（Bedrock Edition）の古いコマンド構文を、最新のexecute構文やブロックステート形式へ一括変換するツールです。</p>
-                <div class="tech-stack">
-                    <span class="tech-tag">HTML5 / Tailwind CSS</span>
-                    <span class="tech-tag">JavaScript (ES6+)</span>
-                </div>
                 <ul class="highlights">
                     <li>旧execute/detect構文を、最新の「as at run」形式のサブコマンド構造へ正確に再構成</li>
                     <li>「フラットニング」仕様に基づき、数字のデータ値（Aux値）を固有のブロックIDやステートへ自動置換</li>
                 </ul>
-                <a href="apps\mc-command\index.html" class="view-link" target="_blank">アプリを開く</a>
+                <div class="tech-stack">
+                    <span class="tech-tag">HTML5 / Tailwind CSS</span>
+                    <span class="tech-tag">JavaScript (ES6+)</span>
+                </div>
+                <a href="apps/mc-command/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
             </div>
 
-            <div class="project-card">
+            <div class="project-card" data-category="game-hobby">
                 <h2 class="project-title">PCBS 構成管理シミュレーター</h2>
                 <p class="project-desc">「PC Building Simulator」でのPCビルドをサポートするために開発した、パーツ構成管理・チェックリストツールです。</p>
-                <div class="tech-stack">
-                    <span class="tech-tag">HTML5 / CSS3 (Flexbox)</span>
-                    <span class="tech-tag">JavaScript</span>
-                </div>
                 <ul class="highlights">
                     <li>「詳細選択」と「クイックチェック」を組み合わせたハイブリッドなUI設計</li>
                     <li>複雑なPCパーツの構成を視覚的にミスなく管理可能</li>
                 </ul>
-                <a href="apps\pcbs-sim\index.html" class="view-link" target="_blank">アプリを開く</a>
+                <div class="tech-stack">
+                    <span class="tech-tag">HTML5 / CSS3 (Flexbox)</span>
+                    <span class="tech-tag">JavaScript</span>
+                </div>
+                <a href="apps/pcbs-sim/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
             </div>
 
-            <div class="project-card">
+            <div class="project-card" data-category="game-hobby">
                 <h2 class="project-title">懐かしの鉄道発車標 再現</h2>
                 <p class="project-desc">かつて名古屋鉄道（名鉄）などの駅で見られた「パタパタ」こと反転フラップ式発車案内表示機をブラウザ上にリアルに再現しました。</p>
-                <div class="tech-stack">
-                    <span class="tech-tag">HTML5 / CSS3 (3D Transforms)</span>
-                    <span class="tech-tag">JavaScript (DOM Control)</span>
-                </div>
                 <ul class="highlights">
                     <li>CSSの `perspective` と `rotateX` を駆使し、立体的な動きとリアルな影を実装</li>
                     <li>名鉄の表示機をオマージュした、特徴的なフォントや配色、レイアウトを忠実に再現</li>
                 </ul>
-                <a href="apps\flap-board\index.html" class="view-link" target="_blank">アプリを開く</a>
+                <div class="tech-stack">
+                    <span class="tech-tag">HTML5 / CSS3 (3D Transforms)</span>
+                    <span class="tech-tag">JavaScript (DOM Control)</span>
+                </div>
+                <a href="apps/flap-board/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
             </div>
 
-            <div class="project-card">
+            <div class="project-card" data-category="game-hobby">
                 <h2 class="project-title">Taiko Web Editor</h2>
                 <p class="project-desc">ブラウザ上で動作する太鼓リズムゲーム用の譜面エディタです。直感的な操作で譜面（TJA形式）の作成・編集が可能です。</p>
-                <div class="tech-stack">
-                    <span class="tech-tag">HTML5 / CSS3</span>
-                    <span class="tech-tag">JavaScript (Web Audio API)</span>
-                </div>
                 <ul class="highlights">
                     <li>Web Audio APIによる高精度な音声同期と波形視覚化を実現</li>
                     <li>BPM自動検知機能とギミック（HS変化等）の詳細設定に対応</li>
                 </ul>
-                <a href="apps\taiko-editor\index.html" class="view-link" target="_blank">アプリを開く</a>
+                <div class="tech-stack">
+                    <span class="tech-tag">HTML5 / CSS3</span>
+                    <span class="tech-tag">JavaScript (Web Audio API)</span>
+                </div>
+                <a href="apps/taiko-editor/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
             </div>
 
-            <div class="project-card">
+            <div class="project-card" data-category="game-hobby">
                 <h2 class="project-title">SpotifyTool (音楽ダッシュボード)</h2>
                 <p class="project-desc">Spotify Web APIを活用し、再生中の楽曲、よく聴く楽曲・アーティスト、ライブラリやプレイリストをリアルタイムに可視化する音楽ダッシュボードです。
                 </p>
-                <div class="tech-stack">
-                    <span class="tech-tag">HTML5 / CSS3</span>
-                    <span class="tech-tag">JavaScript (Spotify Web API / PKCE)</span>
-                </div>
                 <ul class="highlights">
                     <li>PKCE認可フローを採用し、サーバー不要・ブラウザ完結で安全にSpotifyアカウントと連携</li>
                     <li>リアルタイム再生同期やイコライザー表示、未連携でも試せるフル機能デモモードを搭載</li>
                 </ul>
-                <a href="apps\SpotifyTool\index.html" class="view-link" target="_blank">アプリを開く</a>
-            </div>
-
-            <div class="project-card">
-                <h2 class="project-title">RelationMap（共通点・関係性可視化）</h2>
-                <p class="project-desc">「自分」と「相手」の属性・価値観を突き合わせ、共通点や相補関係（シナジー）をインタラクティブなネットワークグラフとして可視化するツールです。</p>
-
                 <div class="tech-stack">
                     <span class="tech-tag">HTML5 / CSS3</span>
-                    <span class="tech-tag">JavaScript (ES Modules)</span>
-                    <span class="tech-tag">vis-network</span>
+                    <span class="tech-tag">JavaScript (Spotify Web API / PKCE)</span>
                 </div>
+                <a href="apps/SpotifyTool/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
+            </div>
+
+            <div class="project-card" data-category="utility">
+                <h2 class="project-title">RelationMap（共通点・関係性可視化）</h2>
+                <p class="project-desc">「自分」と「相手」の属性・価値観を突き合わせ、共通点や相補関係（シナジー）をインタラクティブなネットワークグラフとして可視化するツールです。</p>
 
                 <ul class="highlights">
                     <li>物理シミュレーションを用いた動的ネットワークグラフで、共通点やシナジーを直感的に把握</li>
@@ -757,18 +778,18 @@
                     <li>共通タグや関係線クリックによる「対話の糸口」提示＆ブラウザローカルでのデータ自動保存</li>
                 </ul>
 
-                <a href="apps/RelationMap/index.html" class="view-link" target="_blank">アプリを開く</a>
-            </div>
-
-            <div class="project-card">
-                <h2 class="project-title">番組進行タイマー (SIMPLE BROADCAST TIMER)</h2>
-                <p class="project-desc">ラジオ放送や配信、イベント等の進行（キューシート）を円滑に管理・把握できる、極限まで視認性を追求したフルスクリーン対応タイマーです。</p>
-
                 <div class="tech-stack">
                     <span class="tech-tag">HTML5 / CSS3</span>
-                    <span class="tech-tag">JavaScript (Vanilla JS)</span>
-                    <span class="tech-tag">Fullscreen API</span>
+                    <span class="tech-tag">JavaScript (ES Modules)</span>
+                    <span class="tech-tag">vis-network</span>
                 </div>
+
+                <a href="apps/RelationMap/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
+            </div>
+
+            <div class="project-card" data-category="utility">
+                <h2 class="project-title">番組進行タイマー (SIMPLE BROADCAST TIMER)</h2>
+                <p class="project-desc">ラジオ放送や配信、イベント等の進行（キューシート）を円滑に管理・把握できる、極限まで視認性を追求したフルスクリーン対応タイマーです。</p>
 
                 <ul class="highlights">
                     <li>スタジオや演者席からでも瞬時に把握できる特大タイマー表示＆マイナスカウント（超過時間）対応</li>
@@ -776,89 +797,100 @@
                     <li>ドラッグ＆ドロップでのコーナー並び替え、合計時間リアルタイム算出、進行表のJSON保存・読込機能</li>
                 </ul>
 
-                <a href="apps/radio timer/index.html" class="view-link" target="_blank">アプリを開く</a>
+                <div class="tech-stack">
+                    <span class="tech-tag">HTML5 / CSS3</span>
+                    <span class="tech-tag">JavaScript (Vanilla JS)</span>
+                    <span class="tech-tag">Fullscreen API</span>
+                </div>
+
+                <a href="apps/radio%20timer/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
             </div>
 
-            <div class="project-card">
+            <div class="project-card" data-category="learn-guide">
                 <h2 class="project-title">ゲーミングPCパーツ本音攻略バイブル</h2>
                 <p class="project-desc">初心者がPC選びで後悔・失敗しないための本音攻略サイト。パーツの役割、ボトルネック防止法、回線・モニターの罠を徹底解説。</p>
-                <div class="tech-stack">
-                    <span class="tech-tag">HTML5 / Tailwind CSS</span>
-                    <span class="tech-tag">JavaScript (ES6+)</span>
-                    <span class="tech-tag">Lucide Icons</span>
-                </div>
                 <ul class="highlights">
                     <li>会社組織や身体に例えた直感的で初心者にもわかりやすいパーツ解説</li>
                     <li>CPU・GPUのボトルネック率を瞬時に算出するリアルタイムシミュレーター</li>
                     <li>用語集のインクリメンタル検索＆用途別PC診断機能を搭載</li>
                 </ul>
-                <a href="apps/pc-easy-guide/index.html" class="view-link" target="_blank">ガイドを開く</a>
-            </div>
-
-            <div class="project-card">
-                <h2 class="project-title">SPI直感攻略ナビ</h2>
-                <p class="project-desc">SPI非言語分野の解法を公式の丸暗記ではなく、動くシミュレーターと直感図解で目で見て理解できる学習ポータルです。</p>
                 <div class="tech-stack">
                     <span class="tech-tag">HTML5 / Tailwind CSS</span>
-                    <span class="tech-tag">JavaScript (Vanilla JS)</span>
-                    <span class="tech-tag">Mermaid.js</span>
+                    <span class="tech-tag">JavaScript (ES6+)</span>
+                    <span class="tech-tag">Lucide Icons</span>
                 </div>
+                <a href="apps/pc-easy-guide/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
+            </div>
+
+            <div class="project-card" data-category="learn-guide">
+                <h2 class="project-title">SPI直感攻略ナビ</h2>
+                <p class="project-desc">SPI非言語分野の解法を公式の丸暗記ではなく、動くシミュレーターと直感図解で目で見て理解できる学習ポータルです。</p>
                 <ul class="highlights">
                     <li>動く電車シミュレーターによる通過算（すれ違い・追い越し）の直感的理解</li>
                     <li>年齢算の「差÷(倍数-1)」暗算シミュレーション＆フローチャート図解</li>
                     <li>学習したい単元のリアルタイムインクリメンタル検索＆カテゴリ絞り込み機能</li>
                 </ul>
-                <a href="apps/spi/index.html" class="view-link" target="_blank">アプリを開く</a>
+                <div class="tech-stack">
+                    <span class="tech-tag">HTML5 / Tailwind CSS</span>
+                    <span class="tech-tag">JavaScript (Vanilla JS)</span>
+                    <span class="tech-tag">Mermaid.js</span>
+                </div>
+                <a href="apps/spi/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
             </div>
 
-            <div class="project-card">
+            <div class="project-card" data-category="utility">
                 <h2 class="project-title">和風モダン家系図作成システム</h2>
                 <p class="project-desc">公的書類から伝統家譜まで3つの表示様式に対応した、ローカルファースト・ブラウザ完結型の家系図作成Webアプリケーションです。</p>
-                <div class="tech-stack">
-                    <span class="tech-tag">HTML5 / CSS3</span>
-                    <span class="tech-tag">JavaScript (Vanilla JS)</span>
-                    <span class="tech-tag">SVG / LocalStorage</span>
-                </div>
                 <ul class="highlights">
                     <li>「先祖トーナメント型」「法務・直系軸型」「伝統家譜型」の3様式＆記録系統（1〜全系統）をリアルタイム切り替え</li>
                     <li>和暦・西暦対応、Undo/Redo（Ctrl+Z/Y）、インタラクティブなチュートリアルツアーを搭載</li>
                     <li>印刷用PDF、高解像度SVG/PNG画像、JSONバックアップの各種出力に完全対応</li>
                 </ul>
-                <a href="apps/family-tree/index.html" class="view-link" target="_blank">アプリを開く</a>
-            </div>
-
-            <div class="project-card">
-                <h2 class="project-title">熱田まつり 花火鑑賞マップ</h2>
-                <p class="project-desc">毎年6月5日に開催される熱田まつり花火大会（尚武祭）の鑑賞スポットや打ち上げ場所を地図上で確認できる非公式ガイドマップです。</p>
                 <div class="tech-stack">
                     <span class="tech-tag">HTML5 / CSS3</span>
-                    <span class="tech-tag">JavaScript (Canvas API)</span>
-                    <span class="tech-tag">Leaflet.js</span>
+                    <span class="tech-tag">JavaScript (Vanilla JS)</span>
+                    <span class="tech-tag">SVG / LocalStorage</span>
                 </div>
+                <a href="apps/family-tree/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
+            </div>
+
+            <div class="project-card" data-category="learn-guide">
+                <h2 class="project-title">熱田まつり 花火鑑賞マップ</h2>
+                <p class="project-desc">毎年6月5日に開催される熱田まつり花火大会（尚武祭）の鑑賞スポットや打ち上げ場所を地図上で確認できる非公式ガイドマップです。</p>
                 <ul class="highlights">
                     <li>有料・無料・近場・遠方・人の少なさ・利便性の6条件によるリアルタイム絞り込み機能</li>
                     <li>Leafletマップ上で打ち上げ場所（熱田神宮公園）と全17件の鑑賞スポットを一覧表示</li>
                     <li>Canvas APIを用いた地図連動の花火打ち上げアニメーション演出を搭載</li>
                 </ul>
-                <a href="apps/atuta hanabi/index.html" class="view-link" target="_blank">アプリを開く</a>
-            </div>
-
-            <div class="project-card">
-                <h2 class="project-title">太鼓の達人 段位合格計算ツール</h2>
-                <p class="project-desc">3曲分の楽曲情報・合格条件（赤・金合格）・プレイ結果を入力し、ニジイロVer.仕様で合否と枠種別をリアルタイムに判定するツールです。</p>
                 <div class="tech-stack">
                     <span class="tech-tag">HTML5 / CSS3</span>
-                    <span class="tech-tag">JavaScript (Vanilla JS)</span>
-                    <span class="tech-tag">LocalStorage</span>
+                    <span class="tech-tag">JavaScript (Canvas API)</span>
+                    <span class="tech-tag">Leaflet.js</span>
                 </div>
+                <a href="apps/atuta%20hanabi/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
+            </div>
+
+            <div class="project-card" data-category="game-hobby">
+                <h2 class="project-title">太鼓の達人 段位合格計算ツール</h2>
+                <p class="project-desc">3曲分の楽曲情報・合格条件（赤・金合格）・プレイ結果を入力し、ニジイロVer.仕様で合否と枠種別をリアルタイムに判定するツールです。</p>
                 <ul class="highlights">
                     <li>魂ゲージ＋その他条件（最大3つ）から赤合格・金合格・枠種別（銀・金・虹枠）を自動判定</li>
                     <li>未到達曲を「? ? ?」で隠し、実績入力時に自動開示するシークレットトグルを搭載</li>
                     <li>各曲・3曲合計の条件クリア状況のリアルタイム表示と最高記録のブラウザ保存に対応</li>
                 </ul>
-                <a href="apps/taiko-dan-calculator/index.html" class="view-link" target="_blank">アプリを開く</a>
+                <div class="tech-stack">
+                    <span class="tech-tag">HTML5 / CSS3</span>
+                    <span class="tech-tag">JavaScript (Vanilla JS)</span>
+                    <span class="tech-tag">LocalStorage</span>
+                </div>
+                <a href="apps/taiko-dan-calculator/index.html" class="view-link" target="_blank" rel="noopener noreferrer">ツールを開く</a>
             </div>
 
+        </div>
+
+        <div id="emptyState" class="empty-state" hidden>
+            <p>条件に一致するツールが見つかりませんでした。</p>
+            <button type="button" id="resetFilterBtn" class="reset-filter-btn">絞り込みをリセット</button>
         </div>
     </div>
 
@@ -866,26 +898,24 @@
     <section id="bug-report" class="bug-report-section">
         <div class="bug-report-card">
             <h2>バグ・不具合報告</h2>
-            <p class="description">アプリやWebサイトで発生した不具合の報告フォームです。入力後、GitHubのIssue作成画面へ安全に転送されます。</p>
+            <p class="description">アプリやWebサイトで発生した不具合の報告フォームです。入力内容をGitHubへ送るか、そのままコピーして作者へ共有できます。</p>
 
-            <!-- Google Julesサービス終了・開発環境移行のお知らせ -->
+            <!-- 不具合対応の体制移行のお知らせ -->
             <div class="jules-notice-box">
                 <div class="jules-notice-header">
                     <span class="jules-notice-badge">お知らせ</span>
-                    <span>Google Julesサービス終了に伴う開発環境移行について</span>
+                    <span>不具合対応の体制移行について</span>
                 </div>
                 <div class="jules-notice-content">
-                    <p>いつも当サイトのアプリ・ツールをご利用いただき、誠にありがとうございます。</p>
-                    <p>これまで不具合報告フォームの検知・自動修正連携に活用していた<strong>「Google Jules」が11月11日をもって提供終了</strong>となることが公式発表されました。これに伴い、今後は後継環境である<strong>「Google Antigravity」</strong>へ開発・修正フローを順次移行いたします。</p>
-                    <p>移行に伴い、これまで稼働していた自動修正ワークフローが一部制限されるため、ご報告いただいた不具合への対応完了までにお時間をいただく場合がございます。ご不便をおかけしますが、何卒ご理解いただけますと幸いです。</p>
-                    <p>なお、新規アプリやツールの開発・公開は今後も精力的に続けてまいります！引き続きよろしくお願いいたします。</p>
+                    <p>現在、不具合の検知および修正フローを新しい開発環境へ順次移行しているため、ご報告いただいた内容への対応完了までにお時間をいただく場合がございます。新規ツールの公開・改善は引き続き進めてまいりますので、あらかじめご了承ください。</p>
                 </div>
             </div>
 
             <div class="notice-box">
                 <span>💡</span>
                 <div>
-                    送信ボタンを押すとGitHubのIssue新規作成ページが開きます。内容を確認し、画面右下の「Submit new issue」を押すことで報告が完了します。
+                    GitHub からの送信には <strong>GitHub アカウントでのログインが必要</strong>です。送信ボタンを押すと作成画面が開くので、内容を確認して「Submit new issue」を押してください。<br>
+                    アカウントをお持ちでない場合は、下の「報告内容をコピー」ボタンでコピーして LINE や Discord 等で直接お知らせください。
                 </div>
             </div>
 
@@ -894,7 +924,8 @@
                 <div class="form-group">
                     <label for="targetApp">対象アプリ・ツール<span class="required">*</span></label>
                     <select id="targetApp" required>
-                        <option value="PCBS 構成管理シミュレーター" data-placeholder="例: パーツ選択時に互換性チェックが正しく動作しない" selected>PCBS
+                        <option value="" disabled selected>対象アプリ・ツールを選択してください</option>
+                        <option value="PCBS 構成管理シミュレーター" data-placeholder="例: パーツ選択時に互換性チェックが正しく動作しない">PCBS
                             構成管理シミュレーター</option>
                         <option value="ブラウザ完結型 順番待ち＆POSレジ" data-placeholder="例: 会計完了時に待ち人数がリアルタイム更新されない">ブラウザ完結型
                             順番待ち＆POSレジ</option>
@@ -923,7 +954,7 @@
                 <!-- 件名 -->
                 <div class="form-group">
                     <label for="title">件名 / 概要<span class="required">*</span></label>
-                    <input type="text" id="title" placeholder="例: パーツ選択時に互換性チェックが正しく動作しない" required>
+                    <input type="text" id="title" placeholder="例: ボタンを押しても反応しない / 表示が崩れる" required>
                 </div>
 
                 <!-- ラベル / 分類 -->
@@ -950,7 +981,7 @@
                 <!-- 再現手順 -->
                 <div class="form-group">
                     <label for="reproduce">再現手順<span class="required">*</span></label>
-                    <textarea id="reproduce" placeholder="1. アプリを起動する&#10;2. 登録画面でNFCカードをかざす&#10;3. エラーダイアログが表示される"
+                    <textarea id="reproduce" placeholder="1. 対象のツールを開く&#10;2. ○○のボタンを押す&#10;3. 画面が動かなくなる / エラーが表示される"
                         required></textarea>
                     <div class="help-text">どのような操作を行った際に問題が発生したかを具体的に記載してください。</div>
                 </div>
@@ -958,14 +989,14 @@
                 <!-- 期待した動作 -->
                 <div class="form-group">
                     <label for="expected">本来期待していた挙動</label>
-                    <textarea id="expected" placeholder="例: カードIDが読み取られ、ユーザー名入力フォームへ自動遷移すること"></textarea>
+                    <textarea id="expected" placeholder="例: 入力内容が保存され、結果が画面に反映されること"></textarea>
                 </div>
 
                 <!-- 利用環境（ブラウザ情報など自動取得） -->
                 <div class="form-group">
                     <label for="environment">ご利用の環境（端末・OSなど）</label>
                     <input type="text" id="environment">
-                    <div class="help-text">自動検出されたブラウザ・OS情報が入っています。実機アプリの場合は端末名（Pixel 8, Galaxy S23など）を追記してください。</div>
+                    <div class="help-text">自動検出されたブラウザ・OS情報が入っています。スマートフォンや特定の端末でのみ起きる場合は機種名（Pixel 8、iPhone 15 など）を追記してください。</div>
                 </div>
 
                 <!-- スクリーンショット添付の案内枠 -->
@@ -978,37 +1009,115 @@
                     </div>
                 </div>
 
-                <!-- 送信ボタン -->
-                <button type="submit" class="submit-btn">
-                    <span>GitHub Issueの作成画面を開く</span>
-                    <span>&rarr;</span>
-                </button>
+                <!-- 送信・コピーボタン -->
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">
+                        <span>GitHub Issueの作成画面を開く</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </button>
+                    <button type="button" id="copyReportBtn" class="secondary-btn">報告内容をコピー（アカウント不要）</button>
+                </div>
+                <div id="formFeedback" class="form-feedback" aria-live="polite" hidden></div>
             </form>
         </div>
     </section>
 
-    <footer style="text-align: center; padding: 40px 0; color: #888; font-size: 0.9rem;">
+    <footer class="site-footer">
         <p>&copy; 2026 mocha</p>
-        <a href="maintenance-report.html" style="color: #888; text-decoration: none; margin-right: 15px;">メンテナンス完了報告</a>
-        <a href="#bug-report" style="color: #888; text-decoration: none; margin-right: 15px;">不具合報告</a>
-        <a href="terms.html" style="color: #888; text-decoration: none; margin-right: 15px;">利用規約</a>
-        <a href="privacy.html" style="color: #888; text-decoration: none;">プライバシーポリシー</a>
+        <nav aria-label="フッターリンク">
+            <a href="maintenance-report.html">メンテナンス完了報告</a>
+            <a href="#bug-report">不具合報告</a>
+            <a href="terms.html">利用規約</a>
+            <a href="privacy.html">プライバシーポリシー</a>
+        </nav>
     </footer>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const modal = document.getElementById('tosModal');
-            const agreeBtn = document.getElementById('agreeButton');
+            // ツール検索・カテゴリ絞り込み
+            const searchInput = document.getElementById('toolSearch');
+            const categoryTabs = Array.from(document.querySelectorAll('.category-tab'));
+            const projectCards = Array.from(document.querySelectorAll('.project-card'));
+            const filterStatus = document.getElementById('filterStatus');
+            const emptyState = document.getElementById('emptyState');
+            const resetFilterBtn = document.getElementById('resetFilterBtn');
+            let activeCategory = 'all';
 
-            if (!localStorage.getItem('tosAgreed')) {
-                modal.classList.remove('hidden');
-                document.body.style.overflow = 'hidden';
+            function applyToolFilter() {
+                const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+                let visibleCount = 0;
+
+                projectCards.forEach((card) => {
+                    const cardCategory = card.getAttribute('data-category') || '';
+                    const matchesCategory = activeCategory === 'all' || cardCategory === activeCategory;
+                    const textContent = (card.textContent || '').toLowerCase();
+                    const matchesQuery = !query || textContent.includes(query);
+                    const isVisible = matchesCategory && matchesQuery;
+
+                    card.hidden = !isVisible;
+                    if (isVisible) {
+                        visibleCount += 1;
+                    }
+                });
+
+                if (filterStatus) {
+                    if (activeCategory === 'all' && !query) {
+                        filterStatus.textContent = `全 ${projectCards.length} 件のツールを表示中`;
+                    } else {
+                        filterStatus.textContent = `${projectCards.length} 件中 ${visibleCount} 件を表示中`;
+                    }
+                }
+
+                if (emptyState) {
+                    emptyState.hidden = visibleCount > 0;
+                }
             }
 
-            agreeBtn.addEventListener('click', () => {
-                localStorage.setItem('tosAgreed', 'true');
-                modal.classList.add('hidden');
-                document.body.style.overflow = '';
+            categoryTabs.forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    activeCategory = tab.getAttribute('data-category') || 'all';
+                    categoryTabs.forEach((btn) => {
+                        btn.setAttribute('aria-pressed', btn === tab ? 'true' : 'false');
+                    });
+                    applyToolFilter();
+                });
+            });
+
+            if (searchInput) {
+                searchInput.addEventListener('input', applyToolFilter);
+                searchInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && searchInput.value) {
+                        searchInput.value = '';
+                        applyToolFilter();
+                    }
+                });
+            }
+
+            if (resetFilterBtn) {
+                resetFilterBtn.addEventListener('click', () => {
+                    activeCategory = 'all';
+                    if (searchInput) {
+                        searchInput.value = '';
+                    }
+                    categoryTabs.forEach((btn) => {
+                        btn.setAttribute('aria-pressed', btn.getAttribute('data-category') === 'all' ? 'true' : 'false');
+                    });
+                    applyToolFilter();
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) {
+                    return;
+                }
+                const activeTag = document.activeElement ? document.activeElement.tagName : '';
+                if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+                    return;
+                }
+                if (searchInput) {
+                    e.preventDefault();
+                    searchInput.focus();
+                }
             });
 
             // バグ報告フォームの初期化・送信処理
@@ -1035,7 +1144,7 @@
             if (targetAppSelect && titleInput) {
                 targetAppSelect.addEventListener("change", () => {
                     const selectedOption = targetAppSelect.options[targetAppSelect.selectedIndex];
-                    const placeholder = selectedOption.getAttribute("data-placeholder");
+                    const placeholder = selectedOption ? selectedOption.getAttribute("data-placeholder") : null;
                     if (placeholder) {
                         titleInput.placeholder = placeholder;
                     }
@@ -1043,88 +1152,181 @@
             }
 
             const bugReportForm = document.getElementById("bugReportForm");
+            const copyReportBtn = document.getElementById("copyReportBtn");
+            const formFeedback = document.getElementById("formFeedback");
+
+            function showFormFeedback(type, message, fallbackUrl) {
+                if (!formFeedback) {
+                    return;
+                }
+                formFeedback.className = `form-feedback ${type}`;
+                formFeedback.textContent = '';
+
+                const msgSpan = document.createElement('span');
+                msgSpan.textContent = message;
+                formFeedback.appendChild(msgSpan);
+
+                if (fallbackUrl) {
+                    formFeedback.appendChild(document.createElement('br'));
+                    const link = document.createElement('a');
+                    link.href = fallbackUrl;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = 'GitHub Issue作成ページを直接開く →';
+                    formFeedback.appendChild(link);
+                }
+
+                formFeedback.hidden = false;
+            }
+
+            async function copyTextToClipboard(text) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        return true;
+                    } catch (e) {
+                        // フォールバックへ
+                    }
+                }
+                const tempArea = document.createElement('textarea');
+                tempArea.value = text;
+                tempArea.setAttribute('readonly', '');
+                tempArea.style.position = 'fixed';
+                tempArea.style.opacity = '0';
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                let copied = false;
+                try {
+                    copied = document.execCommand('copy');
+                } catch (e) {
+                    copied = false;
+                }
+                document.body.removeChild(tempArea);
+                return copied;
+            }
+
+            function buildReportPayload() {
+                const selectedApp = targetAppSelect && targetAppSelect.value ? targetAppSelect.value : "対象ツール未指定";
+                const title = document.getElementById("title").value.trim();
+                const categoryLabels = document.getElementById("category").value;
+                const severity = document.getElementById("severity").value;
+                const reproduce = document.getElementById("reproduce").value.trim();
+                const expected = document.getElementById("expected").value.trim() || "特になし";
+                const environment = document.getElementById("environment").value.trim();
+
+                const issueTitle = `[${selectedApp}][Bug] ${title}`;
+                const bodyContent = [
+                    `### 対象ツール / アプリ`,
+                    `- **${selectedApp}**`,
+                    ``,
+                    `### 発生している問題の概要`,
+                    `${title}`,
+                    ``,
+                    `### 影響度`,
+                    `- ${severity}`,
+                    ``,
+                    `### 再現手順`,
+                    `${reproduce}`,
+                    ``,
+                    `### 期待される挙動`,
+                    `${expected}`,
+                    ``,
+                    `### 実行環境`,
+                    `- **環境情報:** \`${environment}\``,
+                    ``,
+                    `### スクリーンショット・ログ`,
+                    `<!-- 画像やエラーログがある場合は、この下へドラッグ＆ドロップまたは貼り付けてください -->`,
+                    ``,
+                    `---`,
+                    `*このIssueはWebサイトのバグ報告フォームから自動生成されました。*`
+                ].join("\n");
+
+                const plainCopyText = `件名: ${issueTitle}\n分類: ${categoryLabels}\n\n${bodyContent}`;
+
+                return {
+                    issueTitle,
+                    bodyContent,
+                    categoryLabels,
+                    plainCopyText
+                };
+            }
+
             if (bugReportForm) {
                 const GITHUB_CONFIG = {
                     owner: "cafe150",
                     repo: "my-web-app"
                 };
+                const MAX_GITHUB_URL_LENGTH = 7500;
 
-                bugReportForm.addEventListener("submit", (e) => {
+                bugReportForm.addEventListener("submit", async (e) => {
                     e.preventDefault();
 
-                    const selectedApp = targetAppSelect ? targetAppSelect.value : "対象ツール未指定";
-                    const title = document.getElementById("title").value.trim();
-                    const categoryLabels = document.getElementById("category").value;
-                    const severity = document.getElementById("severity").value;
-                    const reproduce = document.getElementById("reproduce").value.trim();
-                    const expected = document.getElementById("expected").value.trim() || "特になし";
-                    const environment = document.getElementById("environment").value.trim();
+                    const payload = buildReportPayload();
+                    const baseIssueUrl = `https://github.com/${encodeURIComponent(GITHUB_CONFIG.owner)}/${encodeURIComponent(GITHUB_CONFIG.repo)}/issues/new`;
 
-                    const bodyContent = [
-                        `### 対象ツール / アプリ`,
-                        `- **${selectedApp}**`,
-                        ``,
-                        `### 発生している問題の概要`,
-                        `${title}`,
-                        ``,
-                        `### 影響度`,
-                        `- ${severity}`,
-                        ``,
-                        `### 再現手順`,
-                        `${reproduce}`,
-                        ``,
-                        `### 期待される挙動`,
-                        `${expected}`,
-                        ``,
-                        `### 実行環境`,
-                        `- **環境情報:** \`${environment}\``,
-                        ``,
-                        `### スクリーンショット・ログ`,
-                        `<!-- 画像やエラーログがある場合は、この下へドラッグ＆ドロップまたは貼り付けてください -->`,
-                        ``,
-                        `---`,
-                        `*このIssueはWebサイトのバグ報告フォームから自動生成されました。*`
-                    ].join("\n");
-
-                    const queryParams = new URLSearchParams({
-                        title: `[${selectedApp}][Bug] ${title}`,
-                        body: bodyContent,
-                        labels: categoryLabels
+                    const fullParams = new URLSearchParams({
+                        title: payload.issueTitle,
+                        body: payload.bodyContent,
+                        labels: payload.categoryLabels
                     });
+                    let targetUrl = `${baseIssueUrl}?${fullParams.toString()}`;
+                    let urlTruncated = false;
 
-                    const targetUrl = `https://github.com/${encodeURIComponent(GITHUB_CONFIG.owner)}/${encodeURIComponent(GITHUB_CONFIG.repo)}/issues/new?${queryParams.toString()}`;
+                    if (targetUrl.length > MAX_GITHUB_URL_LENGTH) {
+                        urlTruncated = true;
+                        await copyTextToClipboard(payload.bodyContent);
+                        const shortParams = new URLSearchParams({
+                            title: payload.issueTitle,
+                            body: "（入力内容が長いためクリップボードにコピーしました。この欄に Ctrl+V / ペーストで貼り付けてください）",
+                            labels: payload.categoryLabels
+                        });
+                        targetUrl = `${baseIssueUrl}?${shortParams.toString()}`;
+                    }
 
-                    window.open(targetUrl, "_blank", "noopener,noreferrer");
+                    const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
+                    if (!opened) {
+                        await copyTextToClipboard(payload.plainCopyText);
+                        showFormFeedback(
+                            'warning',
+                            'ブラウザによって新しいタブの起動がブロックされました。下のリンクから直接開くか、クリップボードにコピーした報告内容をご利用ください。',
+                            targetUrl
+                        );
+                        return;
+                    }
+
+                    if (urlTruncated) {
+                        showFormFeedback(
+                            'warning',
+                            '入力内容が長いため本文をクリップボードにコピーしました。開いたGitHub画面の本文欄に貼り付けて送信してください。'
+                        );
+                    } else {
+                        showFormFeedback(
+                            'success',
+                            'GitHubのIssue作成画面を新しいタブで開きました。内容を確認して「Submit new issue」を押してください。'
+                        );
+                    }
                 });
             }
-        });
 
-        window.addEventListener('load', () => {
-            const loader = document.getElementById('loader');
-            setTimeout(() => {
-                loader.classList.add('loaded');
-            }, 1500);
-
-            // メンテナンス完了通知の表示制御（1日間限定）
-            const maintenanceBanner = document.getElementById('maintenanceBanner');
-            const maintenanceCloseBtn = document.getElementById('maintenanceCloseBtn');
-            if (maintenanceBanner) {
-                // 表示期限: 2026年10月23日 12:40:00 (JST) まで（告知から24時間後）
-                const expireTime = new Date('2026-10-23T12:40:00+09:00').getTime();
-                const isDismissed = localStorage.getItem('maintenanceNoticeDismissed') === 'true';
-
-                if (Date.now() < expireTime && !isDismissed) {
-                    maintenanceBanner.style.display = 'flex';
-                } else {
-                    maintenanceBanner.remove();
-                }
-
-                if (maintenanceCloseBtn) {
-                    maintenanceCloseBtn.addEventListener('click', () => {
-                        maintenanceBanner.style.display = 'none';
-                        localStorage.setItem('maintenanceNoticeDismissed', 'true');
-                    });
-                }
+            if (copyReportBtn && bugReportForm) {
+                copyReportBtn.addEventListener("click", async () => {
+                    if (!bugReportForm.reportValidity()) {
+                        return;
+                    }
+                    const payload = buildReportPayload();
+                    const copied = await copyTextToClipboard(payload.plainCopyText);
+                    if (copied) {
+                        showFormFeedback(
+                            'success',
+                            '報告内容をクリップボードにコピーしました。LINEやDiscord等にそのまま貼り付けて送信してください。'
+                        );
+                    } else {
+                        showFormFeedback(
+                            'error',
+                            'クリップボードへのコピーに失敗しました。ブラウザの権限設定をご確認のうえ再度お試しください。'
+                        );
+                    }
+                });
             }
         });
 
