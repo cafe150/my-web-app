@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <header class="border-b border-slate-300 bg-white">
+      <div
+        class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3"
+      >
+        <h1 class="text-base font-bold tracking-tight text-slate-900">
+          AI Portal
+        </h1>
+        <span class="text-xs text-slate-500"
+          >Ctrl + Enter / Cmd + Enter で先頭AIを起動</span
+        >
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl space-y-6 px-4 py-6">
+      <!-- プロンプト入力 -->
+      <section
+        aria-label="プロンプト入力"
+        class="border border-slate-300 bg-white p-4"
+      >
+        <div class="mb-2 flex items-center justify-between">
+          <label
+            for="prompt-input"
+            class="text-sm font-semibold text-slate-800"
+          >
+            プロンプト
+          </label>
+          <div class="flex items-center gap-2">
+            <button
+              id="copy-prompt-btn"
+              type="button"
+              class="border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+            >
+              コピー
+            </button>
+            <button
+              id="clear-prompt-btn"
+              type="button"
+              class="border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50"
+            >
+              クリア
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="prompt-input"
+          rows="4"
+          placeholder="ここにプロンプトを入力して下のAIをクリック"
+          class="w-full resize-y border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
+        ></textarea>
+
+        <!-- 文章ショートカット -->
+        <div class="mt-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-500">文章ショートカット（クリックで挿入）</span>
+            <button
+              id="toggle-shortcut-form-btn"
+              type="button"
+              class="border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+            >
+              + 追加
+            </button>
+          </div>
+
+          <form
+            id="shortcut-form"
+            class="hidden grid-cols-1 gap-2 border-t border-slate-200 pt-2 sm:grid-cols-12"
+          >
+            <input
+              id="shortcut-label"
+              type="text"
+              required
+              maxlength="30"
+              placeholder="ボタン名（例: 要約して）"
+              class="border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none sm:col-span-4"
+            />
+            <input
+              id="shortcut-text"
+              type="text"
+              required
+              maxlength="500"
+              placeholder="挿入する文章"
+              class="border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none sm:col-span-5"
+            />
+            <select
+              id="shortcut-position"
+              class="border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none sm:col-span-2"
+            >
+              <option value="prefix">先頭に追加</option>
+              <option value="suffix">末尾に追加</option>
+            </select>
+            <button
+              type="submit"
+              class="bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 sm:col-span-1"
+            >
+              保存
+            </button>
+          </form>
+
+          <div id="shortcut-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- AI一覧 -->
+      <section aria-label="AI一覧" class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 class="text-sm font-bold text-slate-800">AI ランチャー</h2>
+            <span class="text-xs text-slate-500">クリックでコピーして開く・ドラッグ＆ドロップで並び替え可能</span>
+          </div>
+          <button
+            id="toggle-ai-form-btn"
+            type="button"
+            class="border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          >
+            + 追加
+          </button>
+        </div>
+
+        <form
+          id="ai-form"
+          class="hidden grid-cols-1 gap-2 border border-slate-300 bg-white p-3 sm:grid-cols-12"
+        >
+          <input
+            id="ai-name"
+            type="text"
+            required
+            maxlength="40"
+            placeholder="名前（例: My Agent）"
+            class="border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none sm:col-span-4"
+          />
+          <input
+            id="ai-url"
+            type="url"
+            required
+            maxlength="500"
+            placeholder="URL（例: https://example.com/）"
+            class="border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none sm:col-span-7"
+          />
+          <button
+            type="submit"
+            class="bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 sm:col-span-1"
+          >
+            保存
+          </button>
+        </form>
+
+        <div
+          id="ai-grid"
+          class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
+        ></div>
+      </section>
+    </main>
+
+    <!-- トースト通知 -->
+    <div
+      id="toast-container"
+      aria-live="polite"
+      class="pointer-events-none fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2"
+    ></div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const STORAGE_KEYS = {
+          aiOrder: "ai_portal_order_v1",
+          customAIs: "ai_portal_custom_ais_v1",
+          shortcuts: "ai_portal_shortcuts_v1",
+        };
+
+        const DEFAULT_AIS = [
+          { id: "chatgpt", name: "ChatGPT", url: "https://chatgpt.com/" },
+          { id: "perplexity", name: "Perplexity", url: "https://www.perplexity.ai/" },
+          { id: "genspark", name: "Genspark", url: "https://www.genspark.ai/" },
+          { id: "felo", name: "Felo", url: "https://felo.ai/" },
+          { id: "claude", name: "Claude", url: "https://claude.ai/new" },
+          { id: "gemini", name: "Gemini", url: "https://gemini.google.com/app" },
+          { id: "copilot", name: "Copilot", url: "https://copilot.microsoft.com/" },
+          { id: "deepseek", name: "DeepSeek", url: "https://chat.deepseek.com/" },
+          { id: "v0", name: "v0 by Vercel", url: "https://v0.dev/" },
+          { id: "firefly", name: "Adobe Firefly", url: "https://firefly.adobe.com/" },
+          { id: "canva", name: "Canva", url: "https://www.canva.com/" },
+        ];
+
+        const DEFAULT_SHORTCUTS = [
+          {
+            id: "business-email",
+            label: "丁寧なビジネスメールに直す",
+            position: "prefix",
+            text: "以下の文章を丁寧なビジネスメールに整えてください。",
+          },
+          {
+            id: "bullet-summary",
+            label: "箇条書きで要約",
+            position: "prefix",
+            text: "以下の内容を分かりやすく箇条書きで要約してください。",
+          },
+          {
+            id: "translate-en",
+            label: "英語に翻訳",
+            position: "prefix",
+            text: "以下の文章を自然な英語に翻訳してください。",
+          },
+          {
+            id: "code-review",
+            label: "コードレビューして",
+            position: "prefix",
+            text: "以下のコードをレビューし、バグ・改善点・可読性の観点で指摘してください。",
+          },
+          {
+            id: "explain-simple",
+            label: "小学生にも分かるように説明",
+            position: "suffix",
+            text: "小学生にも分かるように、やさしい言葉と具体例を使って説明してください。",
+          },
+        ];
+
+        let ais = [];
+        let customAIs = [];
+        let shortcuts = [];
+        let draggedAiId = null;
+
+        const promptInput = document.getElementById("prompt-input");
+        const copyPromptBtn = document.getElementById("copy-prompt-btn");
+        const clearPromptBtn = document.getElementById("clear-prompt-btn");
+        const toggleShortcutFormBtn = document.getElementById("toggle-shortcut-form-btn");
+        const shortcutForm = document.getElementById("shortcut-form");
+        const shortcutLabelInput = document.getElementById("shortcut-label");
+        const shortcutTextInput = document.getElementById("shortcut-text");
+        const shortcutPositionSelect = document.getElementById("shortcut-position");
+        const shortcutList = document.getElementById("shortcut-list");
+        const toggleAiFormBtn = document.getElementById("toggle-ai-form-btn");
+        const aiForm = document.getElementById("ai-form");
+        const aiNameInput = document.getElementById("ai-name");
+        const aiUrlInput = document.getElementById("ai-url");
+        const aiGrid = document.getElementById("ai-grid");
+        const toastContainer = document.getElementById("toast-container");
+
+        function isSafeHttpUrl(urlString) {
+          try {
+            const parsed = new URL(urlString);
+            return parsed.protocol === "http:" || parsed.protocol === "https:";
+          } catch {
+            return false;
+          }
+        }
+
+        async function copyTextToClipboard(text) {
+          if (!text) return false;
+
+          if (
+            navigator.clipboard &&
+            typeof navigator.clipboard.writeText === "function"
+          ) {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch {
+              // file:// 環境などではフォールバックへ進む
+            }
+          }
+
+          try {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.setAttribute("readonly", "");
+            textarea.style.position = "fixed";
+            textarea.style.top = "-9999px";
+            textarea.style.left = "-9999px";
+            document.body.appendChild(textarea);
+            textarea.select();
+            const copied = document.execCommand("copy");
+            document.body.removeChild(textarea);
+            return copied;
+          } catch {
+            return false;
+          }
+        }
+
+        function showToast(message, variant = "info") {
+          const variantStyles = {
+            info: "border-slate-700 bg-slate-900 text-white",
+            success: "border-emerald-700 bg-emerald-700 text-white",
+            warning: "border-amber-600 bg-amber-600 text-white",
+            error: "border-rose-700 bg-rose-700 text-white",
+          };
+
+          const toast = document.createElement("div");
+          toast.className = `pointer-events-auto border px-3.5 py-2.5 text-xs font-medium ${
+            variantStyles[variant] || variantStyles.info
+          }`;
+          toast.textContent = message;
+          toastContainer.appendChild(toast);
+
+          window.setTimeout(() => {
+            if (toast.parentNode) {
+              toast.parentNode.removeChild(toast);
+            }
+          }, 2500);
+        }
+
+        async function launchAI(ai) {
+          const prompt = promptInput.value.trim();
+
+          if (!isSafeHttpUrl(ai.url)) {
+            showToast(`${ai.name} のURLが無効です。`, "error");
+            return;
+          }
+
+          let clipboardCopied = false;
+          if (prompt) {
+            clipboardCopied = await copyTextToClipboard(prompt);
+          }
+
+          const win = window.open(ai.url, "_blank", "noopener,noreferrer");
+          if (!win) {
+            showToast("ポップアップがブロックされました。", "warning");
+            return;
+          }
+
+          if (prompt) {
+            showToast(
+              clipboardCopied
+                ? `コピーしました。${ai.name} で貼り付けてください。`
+                : `${ai.name} を開きました（手動でコピーしてください）。`,
+              clipboardCopied ? "success" : "warning",
+            );
+          } else {
+            showToast(`${ai.name} を開きました。`, "info");
+          }
+        }
+
+        function sanitizeCustomAI(raw, fallbackIndex = 0) {
+          if (!raw || typeof raw !== "object") return null;
+          const name = String(raw.name || "").trim().slice(0, 40);
+          const url = String(raw.url || "").trim().slice(0, 500);
+          if (!name || !isSafeHttpUrl(url)) return null;
+          const id =
+            typeof raw.id === "string" && raw.id.trim()
+              ? raw.id.trim()
+              : `custom-ai-${fallbackIndex}-${Date.now()}`;
+          return { id, name, url, isCustom: true };
+        }
+
+        function loadCustomAIs() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEYS.customAIs);
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return [];
+            return parsed
+              .map((item, idx) => sanitizeCustomAI(item, idx))
+              .filter(Boolean);
+          } catch {
+            return [];
+          }
+        }
+
+        function saveCustomAIs() {
+          try {
+            localStorage.setItem(
+              STORAGE_KEYS.customAIs,
+              JSON.stringify(
+                customAIs.map(({ id, name, url }) => ({ id, name, url })),
+              ),
+            );
+          } catch {
+            showToast("エージェントの保存に失敗しました。", "warning");
+          }
+        }
+
+        function loadOrderedAIs() {
+          const allAIs = [...DEFAULT_AIS, ...customAIs];
+          const aiMap = new Map(allAIs.map((ai) => [ai.id, ai]));
+          try {
+            const raw = localStorage.getItem(STORAGE_KEYS.aiOrder);
+            if (!raw) return allAIs;
+            const orderIds = JSON.parse(raw);
+            if (!Array.isArray(orderIds)) return allAIs;
+
+            const ordered = [];
+            const seen = new Set();
+            for (const id of orderIds) {
+              if (typeof id === "string" && aiMap.has(id) && !seen.has(id)) {
+                ordered.push(aiMap.get(id));
+                seen.add(id);
+              }
+            }
+            for (const ai of allAIs) {
+              if (!seen.has(ai.id)) {
+                ordered.push(ai);
+              }
+            }
+            return ordered;
+          } catch {
+            return allAIs;
+          }
+        }
+
+        function saveAIOrder() {
+          try {
+            localStorage.setItem(
+              STORAGE_KEYS.aiOrder,
+              JSON.stringify(ais.map((ai) => ai.id)),
+            );
+          } catch {
+            showToast("並び順の保存に失敗しました。", "warning");
+          }
+        }
+
+        function reorderAIs(sourceId, targetId) {
+          if (!sourceId || !targetId || sourceId === targetId) return;
+          const fromIndex = ais.findIndex((ai) => ai.id === sourceId);
+          const toIndex = ais.findIndex((ai) => ai.id === targetId);
+          if (fromIndex === -1 || toIndex === -1) return;
+
+          const [moved] = ais.splice(fromIndex, 1);
+          ais.splice(toIndex, 0, moved);
+          saveAIOrder();
+          renderAIGrid();
+          showToast("並び順を保存しました。", "success");
+        }
+
+        function sanitizeShortcut(raw, fallbackIndex = 0) {
+          if (!raw || typeof raw !== "object") return null;
+          const label = String(raw.label || "").trim().slice(0, 30);
+          const text = String(raw.text || "").trim().slice(0, 500);
+          if (!label || !text) return null;
+          const id =
+            typeof raw.id === "string" && raw.id.trim()
+              ? raw.id.trim()
+              : `sc-${fallbackIndex}-${Date.now()}`;
+          const position = raw.position === "suffix" ? "suffix" : "prefix";
+          return { id, label, text, position };
+        }
+
+        function loadShortcuts() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEYS.shortcuts);
+            if (!raw) return DEFAULT_SHORTCUTS.map((s) => ({ ...s }));
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return DEFAULT_SHORTCUTS.map((s) => ({ ...s }));
+            return parsed
+              .map((item, idx) => sanitizeShortcut(item, idx))
+              .filter(Boolean);
+          } catch {
+            return DEFAULT_SHORTCUTS.map((s) => ({ ...s }));
+          }
+        }
+
+        function saveShortcuts() {
+          try {
+            localStorage.setItem(STORAGE_KEYS.shortcuts, JSON.stringify(shortcuts));
+          } catch {
+            showToast("ショートカットの保存に失敗しました。", "warning");
+          }
+        }
+
+        function applyShortcut(shortcut) {
+          const current = promptInput.value.trim();
+          if (!current) {
+            promptInput.value = shortcut.text;
+          } else if (shortcut.position === "prefix") {
+            promptInput.value = `${shortcut.text}\n\n${current}`;
+          } else {
+            promptInput.value = `${current}\n\n${shortcut.text}`;
+          }
+          promptInput.focus();
+        }
+
+        function renderShortcuts() {
+          shortcutList.textContent = "";
+
+          shortcuts.forEach((shortcut) => {
+            const wrap = document.createElement("div");
+            wrap.className = "inline-flex items-stretch border border-slate-300 bg-white";
+
+            const insertBtn = document.createElement("button");
+            insertBtn.type = "button";
+            insertBtn.title = shortcut.text;
+            insertBtn.className =
+              "px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100";
+            insertBtn.textContent = `+ ${shortcut.label}`;
+            insertBtn.addEventListener("click", () => applyShortcut(shortcut));
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.title = "削除";
+            delBtn.setAttribute("aria-label", `${shortcut.label} を削除`);
+            delBtn.className =
+              "border-l border-slate-300 px-1.5 py-1 text-xs text-slate-400 hover:bg-rose-50 hover:text-rose-600";
+            delBtn.textContent = "×";
+            delBtn.addEventListener("click", () => {
+              shortcuts = shortcuts.filter((item) => item.id !== shortcut.id);
+              saveShortcuts();
+              renderShortcuts();
+              showToast("ショートカットを削除しました。", "info");
+            });
+
+            wrap.appendChild(insertBtn);
+            wrap.appendChild(delBtn);
+            shortcutList.appendChild(wrap);
+          });
+        }
+
+        function renderAIGrid() {
+          aiGrid.textContent = "";
+
+          ais.forEach((ai) => {
+            const card = document.createElement("div");
+            card.setAttribute("role", "button");
+            card.tabIndex = 0;
+            card.draggable = true;
+            card.className =
+              "group flex cursor-pointer items-center justify-between border border-slate-300 bg-white px-4 py-3 text-left hover:border-slate-900 hover:bg-slate-50 focus:outline-none focus:ring-1 focus:ring-slate-900";
+
+            card.addEventListener("click", () => launchAI(ai));
+            card.addEventListener("keydown", (event) => {
+              if (event.target !== card) return;
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                launchAI(ai);
+              }
+            });
+
+            card.addEventListener("dragstart", (event) => {
+              draggedAiId = ai.id;
+              card.classList.add("opacity-50");
+              if (event.dataTransfer) {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", ai.id);
+              }
+            });
+
+            card.addEventListener("dragover", (event) => {
+              if (!draggedAiId || draggedAiId === ai.id) return;
+              event.preventDefault();
+              if (event.dataTransfer) {
+                event.dataTransfer.dropEffect = "move";
+              }
+              card.classList.add("border-slate-900", "bg-slate-100");
+            });
+
+            card.addEventListener("dragleave", () => {
+              card.classList.remove("border-slate-900", "bg-slate-100");
+            });
+
+            card.addEventListener("drop", (event) => {
+              event.preventDefault();
+              card.classList.remove("border-slate-900", "bg-slate-100");
+              const sourceId =
+                draggedAiId ||
+                (event.dataTransfer ? event.dataTransfer.getData("text/plain") : "");
+              draggedAiId = null;
+              reorderAIs(sourceId, ai.id);
+            });
+
+            card.addEventListener("dragend", () => {
+              draggedAiId = null;
+              card.classList.remove("opacity-50", "border-slate-900", "bg-slate-100");
+            });
+
+            const leftWrap = document.createElement("div");
+            leftWrap.className = "flex min-w-0 items-center gap-2";
+
+            const gripEl = document.createElement("span");
+            gripEl.className = "cursor-grab select-none text-xs text-slate-400";
+            gripEl.title = "ドラッグして並び替え";
+            gripEl.textContent = "⋮⋮";
+
+            const nameEl = document.createElement("span");
+            nameEl.className = "truncate text-sm font-bold text-slate-900";
+            nameEl.title = ai.url;
+            nameEl.textContent = ai.name;
+
+            leftWrap.appendChild(gripEl);
+            leftWrap.appendChild(nameEl);
+
+            const rightWrap = document.createElement("div");
+            rightWrap.className = "ml-2 flex shrink-0 items-center gap-1.5";
+
+            const modeEl = document.createElement("span");
+            modeEl.className =
+              "border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700";
+            modeEl.textContent = "自動コピー";
+            rightWrap.appendChild(modeEl);
+
+            if (ai.isCustom) {
+              const delBtn = document.createElement("button");
+              delBtn.type = "button";
+              delBtn.title = "削除";
+              delBtn.setAttribute("aria-label", `${ai.name} を削除`);
+              delBtn.className =
+                "border border-slate-300 bg-white px-1.5 py-0.5 text-xs text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600";
+              delBtn.textContent = "×";
+              delBtn.addEventListener("click", (event) => {
+                event.stopPropagation();
+                customAIs = customAIs.filter((item) => item.id !== ai.id);
+                ais = ais.filter((item) => item.id !== ai.id);
+                saveCustomAIs();
+                saveAIOrder();
+                renderAIGrid();
+                showToast(`${ai.name} を削除しました。`, "info");
+              });
+              rightWrap.appendChild(delBtn);
+            }
+
+            card.appendChild(leftWrap);
+            card.appendChild(rightWrap);
+            aiGrid.appendChild(card);
+          });
+        }
+
+        promptInput.addEventListener("keydown", (event) => {
+          if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+            event.preventDefault();
+            if (ais.length > 0) {
+              launchAI(ais[0]);
+            }
+          }
+        });
+
+        toggleShortcutFormBtn.addEventListener("click", () => {
+          const isHidden = shortcutForm.classList.contains("hidden");
+          if (isHidden) {
+            shortcutForm.classList.remove("hidden");
+            shortcutForm.classList.add("grid");
+            toggleShortcutFormBtn.textContent = "閉じる";
+            shortcutLabelInput.focus();
+          } else {
+            shortcutForm.classList.add("hidden");
+            shortcutForm.classList.remove("grid");
+            toggleShortcutFormBtn.textContent = "+ 追加";
+          }
+        });
+
+        shortcutForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const label = shortcutLabelInput.value.trim().slice(0, 30);
+          const text = shortcutTextInput.value.trim().slice(0, 500);
+          const position = shortcutPositionSelect.value === "suffix" ? "suffix" : "prefix";
+
+          if (!label || !text) {
+            showToast("ボタン名と文章を入力してください。", "warning");
+            return;
+          }
+
+          shortcuts.push({
+            id: `sc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            label,
+            text,
+            position,
+          });
+          saveShortcuts();
+          renderShortcuts();
+          shortcutForm.reset();
+          shortcutForm.classList.add("hidden");
+          shortcutForm.classList.remove("grid");
+          toggleShortcutFormBtn.textContent = "+ 追加";
+          showToast("ショートカットを追加しました。", "success");
+        });
+
+        copyPromptBtn.addEventListener("click", async () => {
+          const prompt = promptInput.value.trim();
+          if (!prompt) {
+            showToast("コピーするプロンプトが空です。", "warning");
+            return;
+          }
+          const ok = await copyTextToClipboard(prompt);
+          showToast(
+            ok ? "コピーしました。" : "コピーに失敗しました。",
+            ok ? "success" : "error",
+          );
+        });
+
+        clearPromptBtn.addEventListener("click", () => {
+          if (!promptInput.value) return;
+          promptInput.value = "";
+          promptInput.focus();
+        });
+
+        toggleAiFormBtn.addEventListener("click", () => {
+          const isHidden = aiForm.classList.contains("hidden");
+          if (isHidden) {
+            aiForm.classList.remove("hidden");
+            aiForm.classList.add("grid");
+            toggleAiFormBtn.textContent = "閉じる";
+            aiNameInput.focus();
+          } else {
+            aiForm.classList.add("hidden");
+            aiForm.classList.remove("grid");
+            toggleAiFormBtn.textContent = "+ 追加";
+          }
+        });
+
+        aiForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const name = aiNameInput.value.trim().slice(0, 40);
+          const url = aiUrlInput.value.trim().slice(0, 500);
+
+          if (!name || !isSafeHttpUrl(url)) {
+            showToast("名前と有効なURL（http/https）を入力してください。", "warning");
+            return;
+          }
+
+          const newAI = {
+            id: `custom-ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name,
+            url,
+            isCustom: true,
+          };
+          customAIs.push(newAI);
+          ais.push(newAI);
+          saveCustomAIs();
+          saveAIOrder();
+          renderAIGrid();
+          aiForm.reset();
+          aiForm.classList.add("hidden");
+          aiForm.classList.remove("grid");
+          toggleAiFormBtn.textContent = "+ 追加";
+          showToast(`${name} を追加しました。`, "success");
+        });
+
+        customAIs = loadCustomAIs();
+        ais = loadOrderedAIs();
+        shortcuts = loadShortcuts();
+        renderShortcuts();
+        renderAIGrid();
+      })();
+    </script>
+  </body>
+</html>
