@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>太鼓の達人 段位合格計算ツール</title>
+    <!-- Google Fonts: Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>段位道場 合格計算ツール</h1>
+            <p class="subtitle">楽曲情報・合格条件・プレイ結果を入力して合格判定を行います</p>
+        </header>
+
+        <main class="grid-layout">
+            <!-- 左カラム：設定（楽曲＆合格条件） -->
+            <div class="settings-column">
+                <!-- 楽曲設定カード -->
+                <section class="card border-red" id="music-settings-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-music" aria-hidden="true"></i> 楽曲設定 (3曲固定)</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="music-grid">
+                            <!-- 1曲目 -->
+                            <div class="music-row" data-song-index="1">
+                                <span class="song-num">1</span>
+                                <div class="form-group">
+                                    <div class="label-with-toggle">
+                                        <label for="song1-name">曲名</label>
+                                        <label class="secret-toggle" title="未到達時は「? ? ?」で隠し、実績入力で自動開示">
+                                            <input type="checkbox" id="song1-secret" class="song-secret-cb" data-song-index="1">
+                                            <span>? ? ?</span>
+                                        </label>
+                                    </div>
+                                    <input type="text" id="song1-name" class="input-field" placeholder="1曲目の曲名">
+                                </div>
+                                <div class="form-group">
+                                    <label for="song1-diff">難易度</label>
+                                    <select id="song1-diff" class="select-field">
+                                        <option value="おに">おに</option>
+                                        <option value="裏">おに (裏)</option>
+                                        <option value="むずかしい">むずかしい</option>
+                                        <option value="ふつう">ふつう</option>
+                                        <option value="かんたん">かんたん</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="song1-combo">コンボ数</label>
+                                    <input type="number" id="song1-combo" class="input-field number-input" inputmode="numeric" min="0" placeholder="0">
+                                </div>
+                            </div>
+                            <!-- 2曲目 -->
+                            <div class="music-row" data-song-index="2">
+                                <span class="song-num">2</span>
+                                <div class="form-group">
+                                    <div class="label-with-toggle">
+                                        <label for="song2-name">曲名</label>
+                                        <label class="secret-toggle" title="未到達時は「? ? ?」で隠し、実績入力で自動開示">
+                                            <input type="checkbox" id="song2-secret" class="song-secret-cb" data-song-index="2">
+                                            <span>? ? ?</span>
+                                        </label>
+                                    </div>
+                                    <input type="text" id="song2-name" class="input-field" placeholder="2曲目の曲名">
+                                </div>
+                                <div class="form-group">
+                                    <label for="song2-diff">難易度</label>
+                                    <select id="song2-diff" class="select-field">
+                                        <option value="おに">おに</option>
+                                        <option value="裏">おに (裏)</option>
+                                        <option value="むずかしい">むずかしい</option>
+                                        <option value="ふつう">ふつう</option>
+                                        <option value="かんたん">かんたん</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="song2-combo">コンボ数</label>
+                                    <input type="number" id="song2-combo" class="input-field number-input" inputmode="numeric" min="0" placeholder="0">
+                                </div>
+                            </div>
+                            <!-- 3曲目 -->
+                            <div class="music-row" data-song-index="3">
+                                <span class="song-num">3</span>
+                                <div class="form-group">
+                                    <div class="label-with-toggle">
+                                        <label for="song3-name">曲名</label>
+                                        <label class="secret-toggle" title="未到達時は「? ? ?」で隠し、実績入力で自動開示">
+                                            <input type="checkbox" id="song3-secret" class="song-secret-cb" data-song-index="3">
+                                            <span>? ? ?</span>
+                                        </label>
+                                    </div>
+                                    <input type="text" id="song3-name" class="input-field" placeholder="3曲目の曲名">
+                                </div>
+                                <div class="form-group">
+                                    <label for="song3-diff">難易度</label>
+                                    <select id="song3-diff" class="select-field">
+                                        <option value="おに">おに</option>
+                                        <option value="裏">おに (裏)</option>
+                                        <option value="むずかしい">むずかしい</option>
+                                        <option value="ふつう">ふつう</option>
+                                        <option value="かんたん">かんたん</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="song3-combo">コンボ数</label>
+                                    <input type="number" id="song3-combo" class="input-field number-input" inputmode="numeric" min="0" placeholder="0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 合格条件設定カード -->
+                <section class="card border-blue" id="criteria-card">
+                    <div class="card-header flex-header flex-wrap-header">
+                        <div class="header-title-group">
+                            <h2><i class="fa-solid fa-list-check" aria-hidden="true"></i> 合格条件の設定</h2>
+                            <span id="criteria-limit-badge" class="criteria-limit-badge">魂ゲージ 1/1 ・ その他 1/3</span>
+                        </div>
+                        <div class="quick-add-container">
+                            <button type="button" id="add-gauge-btn" class="btn btn-quick btn-gauge-color" title="魂ゲージ条件を追加">
+                                <i class="fa-solid fa-percent" aria-hidden="true"></i> 魂ゲージ
+                            </button>
+                            <button type="button" id="add-good-btn" class="btn btn-quick btn-good-color" title="良の数条件を追加">
+                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i> 良
+                            </button>
+                            <button type="button" id="add-ok-btn" class="btn btn-quick btn-ok-color" title="可の数条件を追加">
+                                <i class="fa-solid fa-circle-minus" aria-hidden="true"></i> 可
+                            </button>
+                            <button type="button" id="add-bad-btn" class="btn btn-quick btn-bad-color" title="不可の数条件を追加">
+                                <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> 不可
+                            </button>
+                            <button type="button" id="add-score-btn" class="btn btn-quick btn-score-color" title="スコア条件を追加">
+                                <i class="fa-solid fa-star" aria-hidden="true"></i> スコア
+                            </button>
+                            <button type="button" id="add-roll-btn" class="btn btn-quick btn-roll-color" title="連打数条件を追加">
+                                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> 連打数
+                            </button>
+                            <button type="button" id="add-hit-btn" class="btn btn-quick btn-hit-color" title="たたけた数条件を追加">
+                                <i class="fa-solid fa-drum" aria-hidden="true"></i> たたけた数
+                            </button>
+                            <button type="button" id="add-maxcombo-btn" class="btn btn-quick btn-combo-color" title="最大コンボ数条件を追加">
+                                <i class="fa-solid fa-fire" aria-hidden="true"></i> 最大コンボ
+                            </button>
+                            <button type="button" id="add-criterion-btn" class="btn btn-primary btn-round" title="カスタム条件を追加">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i> 追加
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="criteria-list" class="criteria-list">
+                            <!-- JSで動的に条件を追加・削除します -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 右カラム：実績入力＆判定結果 -->
+            <div class="results-column">
+                <!-- プレイ実績入力カード -->
+                <section class="card border-purple" id="achievement-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-gamepad" aria-hidden="true"></i> プレイ結果の入力</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="achievement-container">
+                            <!-- 3曲分の入力フォーム -->
+                            <div class="song-results-grid">
+                                <div class="result-header-row">
+                                    <span class="col-lbl">曲</span>
+                                    <span class="col-lbl">良</span>
+                                    <span class="col-lbl">可</span>
+                                    <span class="col-lbl">不可</span>
+                                    <span class="col-lbl">連打数</span>
+                                </div>
+                                
+                                <!-- 1曲目実績 -->
+                                <div class="result-row" data-song-index="1">
+                                    <span class="song-badge">1</span>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result1-good">良</label>
+                                        <input type="number" id="result1-good" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="1曲目 良">
+                                    </div>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result1-ok">可</label>
+                                        <input type="number" id="result1-ok" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="1曲目 可">
+                                    </div>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result1-bad">不可</label>
+                                        <input type="number" id="result1-bad" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="1曲目 不可">
+                                    </div>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result1-roll">連打数</label>
+                                        <input type="number" id="result1-roll" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="1曲目 連打数">
+                                    </div>
+                                </div>
+                                <!-- 2曲目実績 -->
+                                <div class="result-row" data-song-index="2">
+                                    <span class="song-badge">2</span>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result2-good">良</label>
+                                        <input type="number" id="result2-good" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="2曲目 良">
+                                    </div>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result2-ok">可</label>
+                                        <input type="number" id="result2-ok" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="2曲目 可">
+                                    </div>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result2-bad">不可</label>
+                                        <input type="number" id="result2-bad" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="2曲目 不可">
+                                    </div>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result2-roll">連打数</label>
+                                        <input type="number" id="result2-roll" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="2曲目 連打数">
+                                    </div>
+                                </div>
+                                <!-- 3曲目実績 -->
+                                <div class="result-row" data-song-index="3">
+                                    <span class="song-badge">3</span>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result3-good">良</label>
+                                        <input type="number" id="result3-good" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="3曲目 良">
+                                    </div>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result3-ok">可</label>
+                                        <input type="number" id="result3-ok" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="3曲目 可">
+                                    </div>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result3-bad">不可</label>
+                                        <input type="number" id="result3-bad" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="3曲目 不可">
+                                    </div>
+                                    <div class="result-cell">
+                                        <label class="result-mobile-label" for="result3-roll">連打数</label>
+                                        <input type="number" id="result3-roll" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0" aria-label="3曲目 連打数">
+                                    </div>
+                                </div>
+
+                                <!-- 合計表示 -->
+                                <div class="result-row total-row">
+                                    <span class="total-badge">合計</span>
+                                    <div class="result-cell">
+                                        <span class="result-mobile-label">良合計</span>
+                                        <span class="total-value" id="total-good">0</span>
+                                    </div>
+                                    <div class="result-cell">
+                                        <span class="result-mobile-label">可合計</span>
+                                        <span class="total-value" id="total-ok">0</span>
+                                    </div>
+                                    <div class="result-cell">
+                                        <span class="result-mobile-label">不可合計</span>
+                                        <span class="total-value" id="total-bad">0</span>
+                                    </div>
+                                    <div class="result-cell">
+                                        <span class="result-mobile-label">連打合計</span>
+                                        <span class="total-value" id="total-roll">0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3曲トータル実績 -->
+                            <div class="total-metrics-grid">
+                                <div class="form-group">
+                                    <label for="total-gauge-input">魂ゲージ (%)</label>
+                                    <div class="gauge-input-wrapper">
+                                        <input type="number" id="total-gauge-input" class="input-field result-input number-input" inputmode="numeric" min="0" max="100" placeholder="0">
+                                        <span class="unit">%</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="total-score-input">スコア (3曲合計)</label>
+                                    <input type="number" id="total-score-input" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="total-maxcombo-input">最大コンボ数</label>
+                                    <input type="number" id="total-maxcombo-input" class="input-field result-input number-input" inputmode="numeric" min="0" placeholder="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>たたけた数 (自動)</label>
+                                    <div class="auto-metric-value" id="total-hit">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 判定結果カード -->
+                <section class="card" id="judgement-card">
+                    <div class="card-header flex-header flex-wrap-header">
+                        <h2><i class="fa-solid fa-award" aria-hidden="true"></i> 判定結果</h2>
+                        <div class="record-actions">
+                            <button type="button" id="save-record-btn" class="btn btn-quick btn-save-color" title="現在の判定結果をベスト記録に反映">
+                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> 記録を保存
+                            </button>
+                            <button type="button" id="reset-record-btn" class="btn btn-quick btn-reset-color" title="保存されたベスト記録をリセット">
+                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> リセット
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body judgment-body">
+                        <!-- 最高記録（合格種別＆枠種別）パネル -->
+                        <div class="best-record-panel" id="best-record-panel">
+                            <div class="best-record-header">
+                                <span class="best-record-title"><i class="fa-solid fa-crown" aria-hidden="true"></i> 最高記録</span>
+                                <span class="best-record-badge unrecorded" id="best-record-badge">未記録</span>
+                            </div>
+                            <div class="priority-track" id="priority-track" aria-label="合格・枠種別の優先順位">
+                                <span class="priority-step" data-rank="1">銀枠赤</span>
+                                <span class="priority-step" data-rank="2">金枠赤</span>
+                                <span class="priority-step" data-rank="3">虹枠赤</span>
+                                <span class="priority-step" data-rank="4">銀枠金</span>
+                                <span class="priority-step" data-rank="5">金枠金</span>
+                                <span class="priority-step" data-rank="6">虹枠金</span>
+                            </div>
+                        </div>
+
+                        <!-- コレクション不一致エラー表示 -->
+                        <div id="combo-error-alert" class="error-alert-box hidden" role="alert">
+                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                            <span id="combo-error-message"></span>
+                        </div>
+
+                        <!-- 巨大な判定結果表示（ニジイロVer.仕様） -->
+                        <div class="judgment-display uncalculated" id="judgment-banner" aria-live="polite">
+                            <div class="judgment-frame-badge hidden" id="judgment-frame-badge"></div>
+                            <div class="status-icon"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></div>
+                            <div class="status-text">未入力</div>
+                            <div class="status-subtext hidden" id="judgment-subtext"></div>
+                        </div>
+
+                        <!-- 各条件の判定状況詳細 -->
+                        <div class="conditions-report">
+                            <h3><i class="fa-solid fa-circle-info" aria-hidden="true"></i> 条件クリア状況</h3>
+                            <ul id="conditions-status-list" class="conditions-status-list">
+                                <!-- JSで条件の達成・未達成状況を表示 -->
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>※ 本ツールは非公式のファンツールであり、株式会社バンダイナムコエンターテインメント等の公式サービスとは一切関係ありません。</p>
+            <p>※ 判定結果は入力値に基づく簡易計算です。正確な合否判定は実機の仕様を正としてください。最高記録はお使いのブラウザ内に簡易保存されます（段位ごとの個別管理には非対応です）。</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
