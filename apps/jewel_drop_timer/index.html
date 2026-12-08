@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jewel Drop Timer</title>
+  <!-- Google Fonts: 丸みのあるフォント (SIL OFL) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-screen" id="appScreen">
+    <!-- 背景：ダイヤ柄壁面 -->
+    <div class="bg-wall">
+      <div class="bg-diamonds"></div>
+    </div>
+
+    <!-- 3D視点タイル床面 -->
+    <div class="floor-viewport">
+      <div class="floor-plane">
+        <div class="floor-tiles"></div>
+      </div>
+    </div>
+
+    <!-- 上部レール -->
+    <div class="rail-container">
+      <div class="rail-line"></div>
+    </div>
+
+    <!-- ジュエル・キューブの移動・落下レイヤー -->
+    <div class="jewels-layer" id="jewelsLayer"></div>
+
+    <!-- 中央のタイマーボックス -->
+    <div class="timer-box-container" id="timerBoxContainer">
+      <div class="timer-box" id="timerBox">
+        <!-- 1. 箱の背面・内壁 -->
+        <div class="box-back"></div>
+
+        <!-- 2. 中間層：フラット液面ゲージ（波打ちなし、淡色から濃色へ） -->
+        <div class="liquid-gauge-wrapper">
+          <div class="liquid-gauge-fill" id="liquidFill"></div>
+        </div>
+
+        <!-- 3. 前面パネル（半透明光沢ガラス、角丸白枠、オリジナル砂時計アイコン） -->
+        <div class="box-front">
+          <div class="front-gloss"></div>
+          <div class="emblem-frame">
+            <svg class="emblem-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- オリジナル砂時計・タイマーアイコン -->
+              <rect x="24" y="16" width="52" height="8" rx="4" fill="currentColor"/>
+              <rect x="24" y="76" width="52" height="8" rx="4" fill="currentColor"/>
+              <path d="M31,24 L69,24 C69,40 56,47 52,50 C56,53 69,60 69,76 L31,76 C31,60 44,53 48,50 C44,47 31,40 31,24 Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M38,31 L62,31 C60,39 54,43 50,45 C46,43 40,39 38,31 Z" fill="currentColor"/>
+              <path d="M39,70 L61,70 C59,63 54,59 50,56 C46,59 41,63 39,70 Z" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <!-- 箱の影 -->
+      <div class="box-shadow"></div>
+    </div>
+
+    <!-- 進捗HUD -->
+    <div class="progress-hud">
+      <div class="hud-title">
+        <span class="hud-icon">▼</span>
+        <span class="hud-text" id="hudText">タイマー待機中...</span>
+        <span class="hud-timer" id="hudTimer" hidden>⏱️ 00:00</span>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progressBarFill"></div>
+      </div>
+      <div class="hud-details">
+        <div class="blocks-info">
+          残りジュエル: <span class="highlight-num" id="remainingBlocks">0</span> / <span id="totalBlocks">0</span>
+        </div>
+        <div class="percentage-info" id="percentageDisplay">0%</div>
+      </div>
+    </div>
+
+    <!-- 操作パネル（タイマー・PiP・音声） -->
+    <div class="controls-overlay">
+      <button class="ctrl-btn" id="timerBtn" title="タイマー設定">
+        <span class="btn-icon">⏱️</span>
+        <span class="btn-label" id="timerBtnLabel">タイマー</span>
+      </button>
+      <button class="ctrl-btn" id="pauseBtn" title="一時停止/再開" hidden>
+        <span class="btn-icon" id="pauseIcon">⏸️</span>
+        <span class="btn-label" id="pauseLabel">一時停止</span>
+      </button>
+      <button class="ctrl-btn ctrl-btn-danger" id="stopBtn" title="タイマーを停止" hidden>
+        <span class="btn-icon">⏹️</span>
+        <span class="btn-label">停止</span>
+      </button>
+      <button class="ctrl-btn" id="pipBtn" title="小窓表示 (PiP)">
+        <span class="btn-icon" id="pipIcon">🪟</span>
+        <span class="btn-label" id="pipLabel">PiP</span>
+      </button>
+      <button class="ctrl-btn" id="soundToggleBtn" title="音声切り替え">
+        <span class="btn-icon" id="soundIcon">🔊</span>
+        <span class="btn-label" id="soundLabel">サウンド ON</span>
+      </button>
+    </div>
+
+    <!-- タイマー設定モーダル -->
+    <div class="timer-modal" id="timerModal" aria-hidden="true">
+      <div class="timer-card">
+        <div class="timer-card-title">⏱️ タイマー設定</div>
+        <div class="timer-card-desc">設定時間の終了と同時に 100% になります</div>
+        <div class="timer-inputs">
+          <label class="timer-field">
+            <input type="number" id="timerMinutesInput" min="0" max="999" value="1" inputmode="numeric">
+            <span>分</span>
+          </label>
+          <span class="timer-colon">:</span>
+          <label class="timer-field">
+            <input type="number" id="timerSecondsInput" min="0" max="59" value="0" inputmode="numeric">
+            <span>秒</span>
+          </label>
+        </div>
+        <div class="timer-presets">
+          <button type="button" class="preset-btn" data-seconds="30">30秒</button>
+          <button type="button" class="preset-btn" data-seconds="60">1分</button>
+          <button type="button" class="preset-btn" data-seconds="180">3分</button>
+          <button type="button" class="preset-btn" data-seconds="300">5分</button>
+        </div>
+        <div class="timer-error" id="timerError" hidden>1秒以上の時間を設定してください</div>
+        <div class="timer-actions">
+          <button type="button" class="timer-start-btn" id="timerStartBtn">スタート</button>
+          <button type="button" class="timer-cancel-mode-btn" id="timerDisableBtn" hidden>停止・リセット</button>
+          <button type="button" class="timer-close-btn" id="timerCloseBtn">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 完了メッセージ（100%時） -->
+    <div class="complete-banner" id="completeBanner">
+      <div class="complete-card">
+        <div class="complete-title">タイムアップ！</div>
+        <div class="complete-desc">タイマーが終了しました。箱がいっぱいになりました。</div>
+        <button class="restart-btn" id="restartBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
